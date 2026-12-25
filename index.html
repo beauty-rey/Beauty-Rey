@@ -7,9 +7,8 @@
   <meta name="description" content="Beauty Rey By: Reynalis Carreño — Maquillaje en tendencia, skincare, regalos personalizados, carteras y accesorios con stock real en vivo y tasa BCV." />
   <title>Beauty Rey | By: Reynalis Carreño</title>
 
-  <!-- Conexión PWA y Archivo de Imágenes Reales (opcional si subes imagenes.js) -->
+  <!-- Conexión PWA -->
   <link rel="manifest" href="./manifest.json" />
-  <script src="./imagenes.js"></script>
 
   <!-- Google Fonts: Cormorant Garamond, Dancing Script & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1542,7 +1541,7 @@
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.1 — Parallax GSAP Fluido + Firebase)
+       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.2 — Corregido + Parallax GSAP + Firebase)
        ========================================================================= */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
@@ -1680,10 +1679,6 @@
     const isDirectAdminMode = urlParams.get('admin') === '1';
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (window.BEAUTY_REY_LOGO) {
-        document.getElementById('navbar-logo').src = window.BEAUTY_REY_LOGO;
-      }
-
       loadLocalState();
       if (isClientOnlyMode) {
         document.getElementById('btn-open-admin').classList.add('hidden');
@@ -1730,16 +1725,12 @@
     function getProductImages(p) {
       if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs;
       if (p.img && String(p.img).trim()) return [String(p.img).trim()];
-      if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id]) && window.BEAUTY_REY_IMAGES[p.id].length) {
-        return window.BEAUTY_REY_IMAGES[p.id];
-      }
       return [getCategoryFallbackSvg(p.category)];
     }
 
     function getRealPhotoCount(p) {
       if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs.length;
       if (p.img && String(p.img).trim()) return 1;
-      if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) return window.BEAUTY_REY_IMAGES[p.id].length;
       return 0;
     }
 
@@ -2456,7 +2447,6 @@
 
       if (Array.isArray(p.imgs) && p.imgs.length) formImages = p.imgs.slice();
       else if (p.img && String(p.img).trim()) formImages = [String(p.img).trim()];
-      else if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) formImages = window.BEAUTY_REY_IMAGES[p.id].slice();
       else formImages = [];
 
       renderFormImages();
@@ -2866,13 +2856,13 @@
     }
 
     function escapeHtml(str) {
-   return String(str || '')
-     .replace(/&/g, '\u0026amp;')
-     .replace(/</g, '\u0026lt;')
-     .replace(/>/g, '\u0026gt;')
-     .replace(/"/g, '\u0026quot;')
-     .replace(/'/g, '\u0026#39;');
- }
+      return String(str || '')
+        .replace(/&/g, '\u0026amp;')
+        .replace(/</g, '\u0026lt;')
+        .replace(/>/g, '\u0026gt;')
+        .replace(/"/g, '\u0026quot;')
+        .replace(/'/g, '\u0026#39;');
+    }
   </script>
 </body>
 </html>
