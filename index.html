@@ -7,18 +7,18 @@
   <meta name="description" content="Beauty Rey By: Reynalis Carreño — Maquillaje en tendencia, skincare, regalos personalizados, carteras y accesorios con stock real en vivo y tasa BCV." />
   <title>Beauty Rey | By: Reynalis Carreño</title>
 
-  <!-- Conexión PWA y Archivo de Imágenes Reales -->
+  <!-- Conexión PWA y Archivo Opcional de Imágenes -->
   <link rel="manifest" href="./manifest.json" />
-  <script src="./imagenes.js"></script>
+  <script src="./imagenes.js" defer></script>
 
   <!-- Google Fonts: Cormorant Garamond, Dancing Script & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- GSAP 3.12.5 + ScrollTrigger -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 
   <style>
     :root {
@@ -33,8 +33,8 @@
       --ink-muted: #7C8FA6;
       --border-soft: rgba(56, 182, 255, 0.22);
       --border-card: rgba(20, 24, 31, 0.08);
-      --shadow-card: 0 12px 32px rgba(20, 150, 230, 0.08);
-      --shadow-hover: 0 22px 44px rgba(56, 182, 255, 0.18);
+      --shadow-card: 0 8px 24px rgba(20, 150, 230, 0.07);
+      --shadow-hover: 0 16px 34px rgba(56, 182, 255, 0.16);
       --success: #0F9D58;
       --warning: #D97706;
       --danger: #DC2626;
@@ -50,23 +50,27 @@
       background-color: var(--bg-white);
       color: var(--ink);
       font-family: var(--font-sans);
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
       background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 36%, #FFFFFF 70%, #F2F9FF 100%);
       color: var(--ink);
-      overflow-x: hidden;
+      overflow-x: clip;
       min-height: 100vh;
     }
 
-    /* Barra de progreso superior */
+    /* Barra de progreso superior (GPU sin reflow) */
     #scroll-progress {
       position: fixed;
       top: 0; left: 0;
-      height: 3px; width: 0%;
+      height: 3px; width: 100%;
       background: linear-gradient(90deg, var(--sky-primary), #6CD0FF, var(--sky-deep));
+      transform: scaleX(0);
+      transform-origin: left center;
+      will-change: transform;
       z-index: 140;
+      pointer-events: none;
     }
 
     /* Partículas celestes flotantes */
@@ -75,10 +79,10 @@
       inset: 0; width: 100%; height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.85;
+      opacity: 0.82;
     }
 
-    /* Escenario Central Parallax (Corazón Celeste Inclinado) */
+    /* Escenario Central Parallax (Corazón Celeste Inclinado optimizado) */
     .ambient-stage {
       position: fixed;
       inset: 0;
@@ -97,15 +101,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0);
     }
 
     .centerpiece-halo {
       position: absolute;
       inset: -14%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 182, 255, 0.22) 0%, rgba(189, 228, 255, 0.14) 45%, rgba(255, 255, 255, 0) 72%);
-      filter: blur(22px);
+      background: radial-gradient(circle, rgba(56, 182, 255, 0.22) 0%, rgba(189, 228, 255, 0.12) 44%, rgba(255, 255, 255, 0) 70%);
     }
 
     .centerpiece-ring {
@@ -125,7 +128,6 @@
     .centerpiece-svg {
       width: 64%;
       height: 64%;
-      filter: drop-shadow(0 18px 34px rgba(56, 182, 255, 0.25));
     }
 
     /* Navbar Minimalista Glass */
@@ -137,9 +139,9 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px clamp(14px, 4vw, 42px);
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(56, 182, 255, 0.16);
     }
 
@@ -185,8 +187,8 @@
     .bcv-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 8px rgba(15, 157, 88, 0.6);
-      animation: pulseDot 2s infinite;
+      box-shadow: 0 0 8px rgba(15, 157, 88, 0.55);
+      animation: pulseDot 2.2s infinite;
     }
 
     @keyframes pulseDot {
@@ -210,7 +212,7 @@
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      transition: all 0.25s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
     }
 
     .icon-btn:hover {
@@ -223,7 +225,7 @@
       background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
       border-color: transparent;
       color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(56, 182, 255, 0.34);
+      box-shadow: 0 6px 16px rgba(56, 182, 255, 0.3);
     }
 
     .cart-count-badge {
@@ -241,7 +243,7 @@
 
     /* HERO MINIMALISTA */
     .hero-section {
-      min-height: 94svh;
+      min-height: 92svh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -258,7 +260,7 @@
       color: var(--sky-deep);
       font-weight: 700;
       margin-bottom: 14px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       padding: 6px 16px;
       border-radius: 999px;
       border: 1px solid var(--border-soft);
@@ -294,8 +296,7 @@
       color: var(--ink-soft);
       max-width: 560px;
       line-height: 1.6;
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.86);
       padding: 10px 18px;
       border-radius: 18px;
     }
@@ -317,26 +318,26 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
       border: 1.5px solid rgba(56, 182, 255, 0.45);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       color: var(--ink);
-      transition: all 0.25s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn-luxury.filled {
       background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
       color: #FFFFFF;
       border-color: transparent;
-      box-shadow: 0 12px 26px rgba(56, 182, 255, 0.34);
+      box-shadow: 0 10px 24px rgba(56, 182, 255, 0.3);
     }
 
     .btn-luxury:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(56, 182, 255, 0.28);
+      box-shadow: 0 12px 26px rgba(56, 182, 255, 0.25);
     }
 
     .scroll-cue {
@@ -367,21 +368,18 @@
       padding: 6vh 20px 10vh;
       display: flex;
       flex-direction: column;
-      gap: 12vh;
+      gap: 10vh;
     }
 
     .story-block { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
     .story-block.reverse .story-card { grid-column: 2; }
 
     .story-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--border-soft);
       border-radius: 26px;
       padding: clamp(24px, 4vw, 38px);
-      box-shadow: 0 20px 50px rgba(56, 182, 255, 0.10);
-      will-change: transform, opacity;
+      box-shadow: 0 16px 40px rgba(56, 182, 255, 0.09);
     }
 
     .story-num {
@@ -405,12 +403,12 @@
     .story-metric strong { display: block; font-family: var(--font-serif); font-size: 28px; color: var(--sky-deep); }
     .story-metric span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); font-weight: 600; }
 
-    /* MARQUEE CINÉTICO */
+    /* MARQUEE CINÉTICO (GPU CSS puro: 0 lag en scroll) */
     .marquee-wrap {
       padding: 20px 0;
       border-top: 1px solid rgba(56, 182, 255, 0.18);
       border-bottom: 1px solid rgba(56, 182, 255, 0.18);
-      background: rgba(255, 255, 255, 0.94);
+      background: #FFFFFF;
       overflow: hidden; white-space: nowrap;
     }
 
@@ -419,14 +417,20 @@
       font-family: var(--font-serif);
       font-size: clamp(1.2rem, 2.6vw, 1.85rem);
       letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--ink); will-change: transform;
+      color: var(--ink);
+      animation: marqueeSlide 26s linear infinite;
+    }
+
+    @keyframes marqueeSlide {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
 
     .marquee-track span.dot { color: var(--sky-primary); }
 
     /* COLECCIONES NUMERADAS */
     .collections-section {
-      padding: 68px clamp(16px, 4vw, 48px) 44px;
+      padding: 64px clamp(16px, 4vw, 48px) 44px;
       max-width: 1340px;
       margin: 0 auto;
     }
@@ -458,16 +462,15 @@
       border: 1px solid var(--border-soft);
       background: #FFFFFF;
       box-shadow: var(--shadow-card);
-      will-change: transform, opacity;
     }
 
     .collection-tile img {
       width: 100%; height: 100%;
       object-fit: cover;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .collection-tile:hover img { transform: scale(1.08); }
+    .collection-tile:hover img { transform: scale(1.06); }
 
     .collection-overlay {
       position: absolute; inset: 0; padding: 18px;
@@ -475,13 +478,13 @@
       background: linear-gradient(180deg, rgba(20, 24, 31, 0.08) 0%, rgba(20, 24, 31, 0.72) 100%);
     }
 
-    .collection-num { font-family: var(--font-serif); font-size: 28px; color: #FFFFFF; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+    .collection-num { font-family: var(--font-serif); font-size: 28px; color: #FFFFFF; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
     .collection-name { font-family: var(--font-serif); font-size: 24px; color: #FFFFFF; margin-bottom: 2px; }
     .collection-sub { font-size: 12px; color: #E2F3FF; }
 
     /* CATÁLOGO COMPLETO */
     .catalog-section {
-      background: rgba(255, 255, 255, 0.96);
+      background: #FFFFFF;
       padding: 40px clamp(14px, 4vw, 48px) 110px;
       position: relative; z-index: 4;
       border-top: 1px solid rgba(56, 182, 255, 0.14);
@@ -518,13 +521,12 @@
       border: 1px solid rgba(56, 182, 255, 0.28);
       background: #FFFFFF; color: var(--ink-soft);
       font-size: 12px; font-weight: 600; cursor: pointer;
-      transition: all 0.22s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .cat-pill.active, .cat-pill:hover {
       background: var(--sky-primary); color: #FFFFFF;
       border-color: var(--sky-primary);
-      box-shadow: 0 6px 14px rgba(56, 182, 255, 0.28);
     }
 
     .sync-banner {
@@ -539,7 +541,7 @@
       font-size: 12px; color: var(--ink-soft); font-weight: 500;
     }
 
-    /* GRID DE PRODUCTOS */
+    /* GRID DE PRODUCTOS (Optimizado con contain) */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -554,8 +556,15 @@
       overflow: hidden;
       display: flex; flex-direction: column;
       box-shadow: var(--shadow-card);
-      transition: border-color 0.28s ease, box-shadow 0.28s ease;
-      will-change: transform, opacity;
+      contain: layout style;
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+    }
+
+    .product-card.in-view {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
 
     .product-card:hover {
@@ -563,73 +572,107 @@
       box-shadow: var(--shadow-hover);
     }
 
-    .product-card.out-of-stock { opacity: 0.62; }
+    .product-card.out-of-stock { opacity: 0.66; }
 
-    /* Imagen 1:1 limpia + Zoom + Mini Galería */
+    /* Carrusel Swipe Horizontal 1:1 estilo Instagram */
     .product-img-wrap {
       position: relative;
       aspect-ratio: 1 / 1;
       background: #FFFFFF;
       border-bottom: 1px solid rgba(56, 182, 255, 0.12);
       overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      cursor: zoom-in;
     }
 
-    .product-img-wrap img {
-      width: 100%; height: 100%;
+    .gallery-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+    .gallery-track::-webkit-scrollbar { display: none; }
+
+    .gallery-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      background: #FFFFFF;
+    }
+
+    .gallery-slide img {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       padding: 6px;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-drag: none;
     }
-
-    .product-card:hover .product-img-wrap img { transform: scale(1.04); }
 
     .product-badges {
       position: absolute; top: 10px; left: 10px; right: 10px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
       pointer-events: none;
+      z-index: 2;
     }
 
     .badge-cat {
       padding: 4px 10px; border-radius: 999px;
-      font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(56, 182, 255, 0.26);
+      font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(56, 182, 255, 0.28);
       color: var(--ink);
-      backdrop-filter: blur(6px);
     }
 
     .badge-stock {
       padding: 4px 10px; border-radius: 999px;
       font-size: 11px; font-weight: 700;
-      backdrop-filter: blur(6px);
     }
 
-    .badge-stock.ok { background: rgba(232, 249, 239, 0.95); color: #0B7A43; border: 1px solid rgba(15, 157, 88, 0.25); }
-    .badge-stock.low { background: rgba(254, 243, 199, 0.96); color: #B45309; border: 1px solid rgba(217, 119, 6, 0.3); }
-    .badge-stock.zero { background: rgba(254, 226, 226, 0.96); color: #B91C1C; border: 1px solid rgba(220, 38, 38, 0.3); }
+    .badge-stock.ok { background: #E8F9EF; color: #0B7A43; border: 1px solid rgba(15, 157, 88, 0.25); }
+    .badge-stock.low { background: #FEF3C7; color: #B45309; border: 1px solid rgba(217, 119, 6, 0.3); }
+    .badge-stock.zero { background: #FEE2E2; color: #B91C1C; border: 1px solid rgba(220, 38, 38, 0.3); }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 38px; right: 8px;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(20, 24, 31, 0.72);
+      color: #FFFFFF; font-size: 10px; font-weight: 700;
+      pointer-events: none; z-index: 3;
+    }
 
     .gallery-nav {
       position: absolute;
       bottom: 8px; left: 50%; transform: translateX(-50%);
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(20, 24, 31, 0.68);
-      backdrop-filter: blur(6px);
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(20, 24, 31, 0.72);
       z-index: 3;
+      max-width: 92%;
     }
 
     .gallery-arrow {
       background: none; border: none; color: #FFFFFF;
-      font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 4px; line-height: 1;
+      font-size: 14px; font-weight: 700; cursor: pointer; padding: 0 4px; line-height: 1;
     }
 
-    .gallery-dots { display: flex; gap: 4px; align-items: center; }
+    .gallery-dots { display: flex; gap: 4px; align-items: center; overflow: hidden; }
     .gallery-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.45);
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.42);
       cursor: pointer; border: none; padding: 0;
+      transition: transform 0.2s ease, background-color 0.2s ease;
     }
     .gallery-dot.active { background: #38B6FF; transform: scale(1.25); }
 
@@ -658,37 +701,27 @@
       font-family: var(--font-sans);
       font-size: 12px; font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s ease;
     }
-
-    .desc-toggle-btn:hover { background: rgba(56, 182, 255, 0.08); }
 
     .desc-chevron {
       display: inline-block;
-      transition: transform 0.28s ease;
+      transition: transform 0.25s ease;
       font-size: 11px;
     }
 
     .desc-accordion.open .desc-chevron { transform: rotate(180deg); }
 
     .desc-content {
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      transition: max-height 0.35s ease, opacity 0.25s ease, padding 0.25s ease;
-      padding: 0 12px;
+      display: none;
+      padding: 6px 12px 11px;
+      border-top: 1px solid rgba(56, 182, 255, 0.12);
       font-size: 12.5px;
       line-height: 1.55;
       color: var(--ink-soft);
       white-space: pre-line;
     }
 
-    .desc-accordion.open .desc-content {
-      max-height: 420px;
-      opacity: 1;
-      padding: 4px 12px 11px;
-      border-top: 1px solid rgba(56, 182, 255, 0.12);
-    }
+    .desc-accordion.open .desc-content { display: block; }
 
     .price-row {
       display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
@@ -705,8 +738,8 @@
       background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
       color: #FFFFFF; font-family: var(--font-sans); font-size: 13px; font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(56, 182, 255, 0.25);
-      transition: all 0.22s ease;
+      box-shadow: 0 5px 14px rgba(56, 182, 255, 0.24);
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
 
     .add-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
@@ -728,48 +761,65 @@
     /* BARRA FLOTANTE DE CARRITO */
     .floating-cart-bar {
       position: fixed; bottom: 18px; left: 50%;
-      transform: translateX(-50%) translateY(120px);
+      transform: translate3d(-50%, 120px, 0);
       z-index: 85;
       display: flex; align-items: center; gap: 14px;
       padding: 12px 22px; border-radius: 999px;
       background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
       color: #FFFFFF; font-weight: 700; font-size: 13.5px;
-      box-shadow: 0 16px 36px rgba(20, 150, 230, 0.36);
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 32px rgba(20, 150, 230, 0.34);
+      border: 2px solid rgba(255, 255, 255, 0.9);
       cursor: pointer;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
 
-    .floating-cart-bar.visible { transform: translateX(-50%) translateY(0); }
+    .floating-cart-bar.visible { transform: translate3d(-50%, 0, 0); }
 
-    /* OVERLAY, LIGHTBOX, DRAWER, MODALES & ADMIN */
+    /* OVERLAY, LIGHTBOX CON SWIPE, DRAWER, MODALES & ADMIN */
     .overlay {
       position: fixed; inset: 0;
-      background: rgba(15, 25, 38, 0.52);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 25, 38, 0.55);
       z-index: 100; opacity: 0; pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.24s ease;
     }
     .overlay.open { opacity: 1; pointer-events: auto; }
 
     .lightbox {
       position: fixed; inset: 0; z-index: 135;
-      display: none; align-items: center; justify-content: center;
-      background: rgba(10, 18, 28, 0.88);
-      padding: 20px;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(10, 18, 28, 0.92);
+      padding: 20px; gap: 12px;
     }
     .lightbox.open { display: flex; }
+    .lightbox-stage {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      max-width: min(94vw, 680px);
+    }
     .lightbox img {
-      max-width: min(92vw, 620px); max-height: 82vh;
+      max-width: min(88vw, 620px); max-height: 76vh;
       border-radius: 20px; background: #FFFFFF; object-fit: contain;
       box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .lightbox-nav {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,0.92); color: var(--ink);
+      font-size: 24px; font-weight: 700; cursor: pointer;
+      display: grid; place-items: center; z-index: 136;
+    }
+    .lightbox-prev { left: 14px; }
+    .lightbox-next { right: 14px; }
+    .lightbox-counter {
+      color: #FFFFFF; font-size: 13px; font-weight: 700;
+      background: rgba(255,255,255,0.16); padding: 5px 14px; border-radius: 999px;
     }
     .lightbox-close {
       position: fixed; top: 18px; right: 18px;
       width: 42px; height: 42px; border-radius: 50%;
       border: none; background: #FFFFFF; color: var(--ink);
-      font-size: 20px; font-weight: 700; cursor: pointer;
+      font-size: 20px; font-weight: 700; cursor: pointer; z-index: 137;
     }
 
     .drawer {
@@ -778,14 +828,14 @@
       background: #FFFFFF;
       border-left: 1px solid var(--border-soft);
       z-index: 105; display: flex; flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(100%, 0, 0);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: -14px 0 40px rgba(20, 24, 31, 0.14);
     }
-    .drawer.open { transform: translateX(0); }
+    .drawer.open { transform: translate3d(0, 0, 0); }
 
     .drawer-header {
-      padding: 18px 20px;
+      padding: 16px 20px;
       border-bottom: 1px solid rgba(56, 182, 255, 0.16);
       display: flex; align-items: center; justify-content: space-between;
       background: var(--bg-ice);
@@ -854,9 +904,7 @@
       color: #FFFFFF; font-family: var(--font-sans); font-size: 14px; font-weight: 700;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
       box-shadow: 0 10px 24px rgba(37, 211, 102, 0.3);
-      transition: transform 0.2s ease;
     }
-    .btn-whatsapp:hover { transform: translateY(-1px); }
 
     /* MINI MODALES (PIN Y CONFIRMACIÓN) */
     .mini-modal {
@@ -875,9 +923,9 @@
     }
     .mini-modal.open { display: block; }
 
-    /* MODAL ADMIN */
+    /* MODAL ADMIN MEJORADO */
     .admin-modal {
-      position: fixed; inset: 14px; max-width: 1060px; margin: auto;
+      position: fixed; inset: 14px; max-width: 1080px; margin: auto;
       background: #FFFFFF; border: 1px solid var(--border-soft);
       border-radius: 24px; z-index: 110; display: none; flex-direction: column;
       overflow: hidden; box-shadow: 0 28px 80px rgba(20, 24, 31, 0.28);
@@ -899,31 +947,110 @@
 
     .admin-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; }
-    .kpi-card { padding: 14px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi-card { padding: 13px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft); }
     .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); font-weight: 700; margin-bottom: 4px; }
-    .kpi-val { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--ink); }
+    .kpi-val { font-family: var(--font-serif); font-size: 27px; font-weight: 700; color: var(--ink); }
+
+    .admin-top-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
 
     .admin-row {
-      display: grid; grid-template-columns: 50px 1.6fr 1fr auto auto;
-      gap: 10px; align-items: center; padding: 10px; border-radius: 14px;
+      display: grid; grid-template-columns: 56px 1.6fr auto auto;
+      gap: 10px; align-items: center; padding: 10px 12px; border-radius: 16px;
       background: #FAFDFF; border: 1px solid rgba(56, 182, 255, 0.16); margin-bottom: 8px;
     }
-    .admin-row img { width: 50px; height: 50px; border-radius: 10px; object-fit: contain; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); }
+    .admin-row.is-hidden { opacity: 0.58; background: #F3F6FA; }
+    .admin-row img { width: 56px; height: 56px; border-radius: 11px; object-fit: contain; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); }
+    .admin-row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+    .photo-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      background: var(--bg-sky-soft); color: var(--sky-deep);
+      font-size: 10.5px; font-weight: 700; margin-left: 6px;
+    }
+    .hidden-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      background: #FEE2E2; color: #B91C1C;
+      font-size: 10.5px; font-weight: 700; margin-left: 6px;
+    }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .field-label { display: block; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 5px; font-weight: 700; }
+    .field-label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; font-weight: 700; }
+
+    /* Gestor Visual Multi-Foto en Admin */
+    .multi-photo-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--bg-ice);
+      border: 1.5px dashed rgba(56, 182, 255, 0.45);
+    }
+
+    .upload-big-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
+      color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(56, 182, 255, 0.25);
+    }
+
+    .photo-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .photo-thumb-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(56, 182, 255, 0.25);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .photo-thumb-card.is-cover {
+      border-color: var(--sky-deep);
+      box-shadow: 0 0 0 2px rgba(56, 182, 255, 0.2);
+    }
+
+    .photo-thumb-card img {
+      width: 100%; aspect-ratio: 1 / 1;
+      object-fit: contain; border-radius: 9px; background: #FAFDFF;
+    }
+
+    .cover-tag {
+      position: absolute; top: 8px; left: 8px;
+      background: var(--sky-deep); color: #FFFFFF;
+      font-size: 9px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 2px 6px; border-radius: 999px;
+    }
+
+    .photo-thumb-controls {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+
+    .mini-ctrl-btn {
+      flex: 1; height: 26px; border-radius: 8px;
+      border: 1px solid rgba(20, 24, 31, 0.12);
+      background: #F4FAFF; color: var(--ink);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .mini-ctrl-btn.del { background: #FEE2E2; color: var(--danger); border-color: rgba(220, 38, 38, 0.2); }
 
     .toast {
       position: fixed; top: 74px; left: 50%;
-      transform: translateX(-50%) translateY(-18px);
+      transform: translate3d(-50%, -18px, 0);
       background: var(--ink); color: #FFFFFF;
       padding: 10px 20px; border-radius: 999px;
       font-size: 13px; font-weight: 600; z-index: 200;
-      opacity: 0; pointer-events: none; transition: all 0.28s ease;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
       box-shadow: 0 12px 28px rgba(20, 24, 31, 0.26);
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; transform: translate3d(-50%, 0, 0); }
 
     .hidden { display: none !important; }
 
@@ -944,7 +1071,8 @@
       .price-usd { font-size: 16.5px; }
       .price-bs { font-size: 11px; }
       .add-btn { font-size: 11.5px; padding: 10px 8px; }
-      .admin-row { grid-template-columns: 44px 1fr; }
+      .admin-row { grid-template-columns: 48px 1fr; }
+      .admin-row-actions { grid-column: 1 / -1; justify-content: flex-start; }
       .admin-modal { inset: 0; border-radius: 0; }
     }
   </style>
@@ -969,7 +1097,7 @@
         </defs>
         <g transform="rotate(-14 180 180)">
           <path d="M180 298C173 298 167 295 162 290C108 247 46 196 46 134C46 86 83 52 128 52C155 52 174 66 180 88C186 66 205 52 232 52C277 52 314 86 314 134C314 196 252 247 198 290C193 295 187 298 180 298Z"
-                fill="rgba(56,182,255,0.07)" stroke="url(#skyHeart)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                fill="rgba(56,182,255,0.08)" stroke="url(#skyHeart)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
         </g>
         <path d="M276 74L281 88L295 93L281 98L276 112L271 98L257 93L271 88L276 74Z" fill="#38B6FF" opacity="0.7" />
         <path d="M78 242L81 251L90 254L81 257L78 266L75 257L66 254L75 251L78 242Z" fill="#6CD0FF" opacity="0.75" />
@@ -1031,7 +1159,7 @@
           <span class="story-num">01 — Catálogo en Tiempo Real</span>
           <h2 class="story-heading">Tu brillo diario, siempre con stock actualizado.</h2>
           <p class="story-copy">
-            Explora cada producto con sus fotos reales, abre la pestañita de descripción cuando quieras ver tonos o beneficios, arma tu carrito y envía tu pedido listo por WhatsApp con totales en dólares y bolívares BCV.
+            Explora cada producto deslizando sus fotos y tonos reales, abre la pestañita de descripción cuando quieras ver detalles, arma tu carrito y envía tu pedido listo por WhatsApp con totales en dólares y bolívares BCV.
           </p>
           <div class="story-metrics">
             <div class="story-metric">
@@ -1063,7 +1191,7 @@
 
     <!-- 3. MARQUEE CINÉTICO -->
     <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee-track" id="marquee-track">
+      <div class="marquee-track">
         <span>Beauty Rey</span><span class="dot">♡</span>
         <span>Maquillaje</span><span class="dot">♡</span>
         <span>Skincare</span><span class="dot">♡</span>
@@ -1073,6 +1201,9 @@
         <span>Beauty Rey</span><span class="dot">♡</span>
         <span>Maquillaje</span><span class="dot">♡</span>
         <span>Skincare</span><span class="dot">♡</span>
+        <span>Regalos Personalizados</span><span class="dot">♡</span>
+        <span>Beauty Rey Bag</span><span class="dot">♡</span>
+        <span>Stock Real en Vivo</span><span class="dot">♡</span>
       </div>
     </div>
 
@@ -1088,7 +1219,7 @@
 
       <div class="collections-grid">
         <div class="collection-tile col-anim" onclick="filterByCollection('Maquillaje')">
-          <img id="col-img-maq" alt="Maquillaje" loading="lazy" />
+          <img id="col-img-maq" alt="Maquillaje" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">01</span>
             <div>
@@ -1099,7 +1230,7 @@
         </div>
 
         <div class="collection-tile col-anim" onclick="filterByCollection('Skincare')">
-          <img id="col-img-skin" alt="Skincare" loading="lazy" />
+          <img id="col-img-skin" alt="Skincare" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">02</span>
             <div>
@@ -1110,7 +1241,7 @@
         </div>
 
         <div class="collection-tile col-anim" onclick="filterByCollection('Regalos')">
-          <img id="col-img-reg" alt="Regalos" loading="lazy" />
+          <img id="col-img-reg" alt="Regalos" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">03</span>
             <div>
@@ -1121,11 +1252,11 @@
         </div>
 
         <div class="collection-tile col-anim" onclick="filterByCollection('Carteras y Accesorios')">
-          <img id="col-img-acc" alt="Carteras y Accesorios" loading="lazy" />
+          <img id="col-img-acc" alt="Carteras y Accesorios" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">04</span>
             <div>
-              <h3 class="collection-name">Carteras &amp; Joyas</h3>
+              <h3 class="collection-name">Carteras & Joyas</h3>
               <p class="collection-sub">Beauty Rey Bag y acero</p>
             </div>
           </div>
@@ -1150,7 +1281,7 @@
         <div class="catalog-toolbar">
           <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" id="search-input" placeholder="Buscar labial, ELF, Bioaqua, cartera, arreglo..." oninput="renderCatalog(false)" />
+            <input type="text" id="search-input" placeholder="Buscar labial, ELF, Bioaqua, cartera, arreglo..." oninput="debouncedCatalogSearch()" />
           </div>
           <div class="category-pills" id="category-pills"></div>
         </div>
@@ -1177,10 +1308,15 @@
     <span>Ver pedido →</span>
   </button>
 
-  <!-- Lightbox Zoom de Producto -->
+  <!-- Lightbox Zoom con Swipe y Flechas -->
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-    <img id="lightbox-img" alt="Vista ampliada" onclick="event.stopPropagation()" />
+    <button class="lightbox-nav lightbox-prev hidden" id="lb-prev" onclick="event.stopPropagation(); stepLightbox(-1)">‹</button>
+    <div class="lightbox-stage" onclick="event.stopPropagation()">
+      <img id="lightbox-img" alt="Vista ampliada" />
+    </div>
+    <button class="lightbox-nav lightbox-next hidden" id="lb-next" onclick="event.stopPropagation(); stepLightbox(1)">›</button>
+    <div class="lightbox-counter hidden" id="lb-counter">1 / 1</div>
   </div>
 
   <!-- Overlay -->
@@ -1257,28 +1393,36 @@
     <div class="drawer-header">
       <div>
         <h3 class="drawer-title">Panel Admin • Beauty Rey</h3>
-        <p style="font-size: 12px; color: var(--ink-soft);">Control de stock real, precios, nuevos productos y nube</p>
+        <p style="font-size: 12px; color: var(--ink-soft);">Sube, edita, oculta o borra productos y agrega hasta 10 fotos por artículo</p>
       </div>
       <button class="close-btn" onclick="closeAdmin()">✕</button>
     </div>
 
     <div class="admin-tabs">
-      <button class="admin-tab active" onclick="switchAdminTab('inventory', this)">📦 Inventario (65)</button>
-      <button class="admin-tab" onclick="switchAdminTab('product-form', this)">➕ Agregar / Editar</button>
-      <button class="admin-tab" onclick="switchAdminTab('settings', this)">⚙️ Tienda &amp; Enlaces</button>
-      <button class="admin-tab" onclick="switchAdminTab('cloud', this)">☁️ Tiempo Real (Firebase)</button>
+      <button class="admin-tab active" id="tab-btn-inventory" onclick="switchAdminTab('inventory', this)">📦 Inventario</button>
+      <button class="admin-tab" id="tab-btn-form" onclick="switchAdminTab('product-form', this)">➕ Subir / Editar Producto</button>
+      <button class="admin-tab" onclick="switchAdminTab('settings', this)">⚙️ Tienda & Enlaces</button>
+      <button class="admin-tab" onclick="switchAdminTab('cloud', this)">☁️ Nube (Firebase)</button>
     </div>
 
     <div class="admin-body">
+      <!-- TAB 1: INVENTARIO -->
       <div id="tab-inventory">
         <div class="kpi-grid" id="admin-kpis"></div>
-        <div style="margin-bottom: 12px;">
-          <input class="input-field" id="admin-search" placeholder="Filtrar productos en inventario..." oninput="renderAdminInventory()" />
+        <div class="admin-top-bar">
+          <input class="input-field" style="flex: 1 1 220px;" id="admin-search" placeholder="Buscar producto para editar o subirle fotos..." oninput="renderAdminInventory()" />
+          <button class="btn-luxury filled" style="padding: 11px 18px;" onclick="openNewProductForm()">➕ Nuevo Producto</button>
         </div>
         <div id="admin-products-list"></div>
       </div>
 
+      <!-- TAB 2: FORMULARIO FÁCIL MULTI-IMAGEN -->
       <div id="tab-product-form" class="hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <h4 id="form-mode-title" style="font-family:var(--font-serif); font-size:24px; color:var(--ink);">➕ Nuevo Producto</h4>
+          <button type="button" class="icon-btn" onclick="switchAdminTab('inventory', document.getElementById('tab-btn-inventory'))">← Volver al Inventario</button>
+        </div>
+
         <form id="product-form" onsubmit="saveProduct(event)">
           <input type="hidden" id="edit-product-id" />
           <div class="form-grid">
@@ -1298,7 +1442,7 @@
             </div>
             <div>
               <label class="field-label">Precio en Dólares ($) *</label>
-              <input class="input-field" id="prod-price" type="number" step="0.01" min="0.1" required placeholder="7.50" />
+              <input class="input-field" id="prod-price" type="number" step="0.01" min="0.01" required placeholder="7.50" />
             </div>
             <div>
               <label class="field-label">Unidades Disponibles (Stock real) *</label>
@@ -1307,28 +1451,46 @@
           </div>
 
           <div style="margin-top: 12px;">
-            <label class="field-label">Descripción (se mostrará oculta en la pestañita desplegable)</label>
-            <textarea class="input-field" id="prod-desc" rows="4" placeholder="Tonos disponibles, beneficios, detalles..."></textarea>
+            <label class="field-label">Descripción (se ve al abrir la pestañita en la tienda)</label>
+            <textarea class="input-field" id="prod-desc" rows="3" placeholder="Tonos disponibles, beneficios, detalles..."></textarea>
           </div>
 
-          <div class="form-grid" style="margin-top: 12px;">
-            <div>
-              <label class="field-label">URL de foto (opcional)</label>
-              <input class="input-field" id="prod-img-url" placeholder="https://..." />
-            </div>
-            <div>
-              <label class="field-label">O subir foto desde galería / cámara</label>
-              <input class="input-field" id="prod-img-file" type="file" accept="image/*" onchange="handleImageUpload(event)" />
-            </div>
+          <div style="margin-top: 10px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="prod-active" checked style="width:18px; height:18px; accent-color:var(--sky-deep);" />
+            <label for="prod-active" style="font-size:13px; font-weight:600; color:var(--ink); cursor:pointer;">Mostrar este producto en la tienda (desmarca para bajarlo temporalmente sin borrarlo)</label>
           </div>
 
-          <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="submit" class="btn-luxury filled">Guardar Producto</button>
-            <button type="button" class="btn-luxury" onclick="resetProductForm()">Limpiar</button>
+          <!-- GESTOR VISUAL DE HASTA 10 FOTOS -->
+          <div class="multi-photo-box">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <strong style="font-size:14px; color:var(--ink);">📸 Fotos del producto (<span id="photo-count-badge">0</span> / 10)</strong>
+                <p style="font-size:12px; color:var(--ink-soft); margin-top:2px;">
+                  Sube varios tonos o colores a la vez. La primera foto será la <strong>Portada</strong> y los clientes podrán deslizar hacia el lado para ver todas.
+                </p>
+              </div>
+              <label class="upload-big-btn">
+                <span>📷 Elegir fotos de galería</span>
+                <input type="file" id="prod-img-files" accept="image/*" multiple style="display:none;" onchange="handleMultiImageUpload(event)" />
+              </label>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+              <input class="input-field" style="flex:1 1 220px;" id="prod-img-url" placeholder="O pega un enlace de foto (https://...) y toca Añadir" />
+              <button type="button" class="icon-btn" onclick="addImageUrlToForm()">+ Añadir enlace</button>
+            </div>
+
+            <div class="photo-preview-grid" id="photo-preview-grid"></div>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="submit" id="btn-save-product" class="btn-luxury filled">💾 Guardar Producto</button>
+            <button type="button" class="btn-luxury" onclick="openNewProductForm()">Limpiar Formulario</button>
           </div>
         </form>
       </div>
 
+      <!-- TAB 3: CONFIGURACIÓN -->
       <div id="tab-settings" class="hidden">
         <div class="form-grid">
           <div>
@@ -1363,18 +1525,20 @@
         </div>
       </div>
 
+      <!-- TAB 4: FIREBASE NUBE -->
       <div id="tab-cloud" class="hidden">
         <div style="padding: 16px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft); margin-bottom: 14px;">
           <h4 style="font-family: var(--font-serif); font-size: 22px; margin-bottom: 6px;">Sincronización Real en la Nube (Firebase Firestore)</h4>
           <p style="font-size: 13px; line-height: 1.6; color: var(--ink-soft);">
-            Las fotos reales se cargan desde <code>./imagenes.js</code> sin ocupar espacio en Firestore. Al conectar tu proyecto de <strong>Firebase Firestore</strong>, cualquier cambio de stock, precio o producto nuevo que haga Reynalis se actualiza en vivo para todos sus clientes sin tocar GitHub.<br><br>
-            Pega tu <code>firebaseConfig</code> JSON abajo (o colócalo en <code>DEFAULT_FIREBASE_CONFIG</code> dentro de <code>index.html</code>).
+            <strong>Importante:</strong> cada producto se guarda en su propio documento en Firestore (<code>beauty_rey_products</code>), así puedes subir hasta 10 fotos por producto directamente desde aquí y que todos tus clientes las vean al instante en cualquier celular.<br><br>
+            Para que <strong>todos los clientes</strong> se conecten solos sin configurar nada, pega tu <code>firebaseConfig</code> una sola vez en <code>DEFAULT_FIREBASE_CONFIG</code> dentro de <code>index.html</code>. También puedes probarlo aquí abajo:
           </p>
         </div>
         <label class="field-label">Firebase Config JSON</label>
         <textarea class="input-field" id="cfg-firebase" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
         <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
           <button class="btn-luxury filled" onclick="saveFirebaseConfig()">☁️ Conectar y Sincronizar</button>
+          <button class="btn-luxury" onclick="pushAllLocalToCloud()">⬆️ Subir catálogo local a la nube</button>
           <button class="btn-luxury" onclick="disconnectFirebase()">Desconectar</button>
         </div>
       </div>
@@ -1385,17 +1549,26 @@
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN CENTRAL BEAUTY REY (v3.0 — 65 Productos Reales + ./imagenes.js)
-       Si pegas tu firebaseConfig aquí, todos los clientes que entren desde
-       GitHub Pages se sincronizarán en tiempo real automáticamente.
+       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.0 — Ultra Fluida + Multi-Foto + Admin Total)
+       PEGA TU firebaseConfig AQUÍ UNA SOLA VEZ para que TODOS los clientes vean
+       en vivo las fotos, precios y productos que edites desde el Panel Admin:
+       Ejemplo:
+       const DEFAULT_FIREBASE_CONFIG = {
+         apiKey: "AIza...",
+         authDomain: "tu-proyecto.firebaseapp.com",
+         projectId: "tu-proyecto",
+         appId: "1:..."
+       };
        ========================================================================= */
     const DEFAULT_FIREBASE_CONFIG = null;
 
+    const MAX_PRODUCT_IMAGES = 10;
+
     const STORAGE_KEYS = {
-      PRODUCTS: 'beauty_rey_products_v3',
-      SETTINGS: 'beauty_rey_settings_v3',
-      CART: 'beauty_rey_cart_v3',
-      FIREBASE: 'beauty_rey_firebase_v3'
+      PRODUCTS: 'beauty_rey_products_v4',
+      SETTINGS: 'beauty_rey_settings_v4',
+      CART: 'beauty_rey_cart_v4',
+      FIREBASE: 'beauty_rey_firebase_v4'
     };
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23FFFFFF' stroke='%23BDE4FF' stroke-width='4'/%3E%3Cg transform='rotate(-14 60 60)'%3E%3Cpath d='M60 92 C58 92 56 91 54 89 C38 75 24 62 24 44 C24 31 34 22 46 22 C53 22 58 26 60 32 C62 26 67 22 74 22 C86 22 96 31 96 44 C96 62 82 75 66 89 C64 91 62 92 60 92 Z' fill='%23E8F5FF' stroke='%2338B6FF' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E";
@@ -1424,79 +1597,79 @@
     // Catálogo completo de los 65 productos reales (stock inicial: 5 unidades editables)
     const DEFAULT_PRODUCTS = [
       // MAQUILLAJE (30)
-      { id: "br-m01", name: "Contorno en barra -Max Glow", category: "Maquillaje", price: 7.42, stock: 5, desc: "4 tonos disponibles (02, 03, 04, 05).", img: "" },
-      { id: "br-m02", name: "Contorno líquido -Sheglam", category: "Maquillaje", price: 13.00, stock: 5, desc: "Dos tonos disponibles:\n• Maple Syrup\n• Warm Honey\nMatte Contour — Define & Sculpt.", img: "" },
-      { id: "br-m03", name: "Paleta de contorno en polvo -Salome", category: "Maquillaje", price: 10.30, stock: 5, desc: "4 maravillosos tonos ✨", img: "" },
-      { id: "br-m04", name: "Brow lamination -Max Glow", category: "Maquillaje", price: 6.98, stock: 5, desc: "Gel laminador transparente que peina, fija y levanta las cejas para lograr un efecto laminado de salón con acabado natural y duradero.", img: "" },
-      { id: "br-m05", name: "Lápiz para Cejas Brow Shape -Max Glow", category: "Maquillaje", price: 4.99, stock: 5, desc: "Lápiz retráctil de punta ultrafina ideal para definir, rellenar y dar forma natural a las cejas pelo a pelo. Incluye cepillo (spoolie) integrado para difuminar y peinar.\n\nTonos: 2-3-4", img: "" },
-      { id: "br-m06", name: "Stay It Eyebrow Gel -Max Glow", category: "Maquillaje", price: 6.38, stock: 5, desc: "Gel transparente de fijación duradera, diseñado para moldear y mantener el arco de las cejas perfectamente en su lugar durante todo el día.", img: "" },
-      { id: "br-m07", name: "Corrector líquido -Dolce Bella", category: "Maquillaje", price: 7.68, stock: 5, desc: "Todos los tonos disponibles ✅\n1-Carmel\n2-Ivory\n3-Honey\n4-Beige", img: "" },
-      { id: "br-m08", name: "Corrector hidratante -ELF", category: "Maquillaje", price: 21.00, stock: 5, desc: "Original 🇺🇸\nDe los favoritos en el mundo del maquillaje.\n✅ Tres tonos disponibles: Fair Rose, Fair Warm y Fair Beige.", img: "" },
-      { id: "br-m09", name: "Base photofocus -Wet and Wild", category: "Maquillaje", price: 17.99, stock: 5, desc: "Original\n• Mate (Matte): Ideal para pieles mixtas a grasas. Acabado natural que controla el brillo y evita el efecto flashback.\n• Luminosa / Hidratante (Dewy): Ideal para pieles normales a secas, aspecto fresco y jugoso.\nTonos: Cream Beige, Bronze Beige, Classic Beige y Soft Ivory.", img: "" },
-      { id: "br-m10", name: "Limpiador de brochas -Max Glow", category: "Maquillaje", price: 9.50, stock: 5, desc: "60ml\nLimpiador instantáneo en spray diseñado para remover restos de maquillaje e impurezas de tus brochas al instante, sin necesidad de esperar el secado.", img: "" },
-      { id: "br-m11", name: "Rizador de pestañas -Max Glow", category: "Maquillaje", price: 5.00, stock: 5, desc: "Dos tonos disponibles.", img: "" },
-      { id: "br-m12", name: "Brocha para contorneado facial", category: "Maquillaje", price: 4.98, stock: 5, desc: "Ideal para polvos sueltos, bronzer, base", img: "" },
-      { id: "br-m13", name: "Kit Christmas Ultimate Glow", category: "Maquillaje", price: 15.00, stock: 5, desc: "Set de maquillaje edición navideña de 3 piezas coordinadas: rubor con iluminador (Highlight Blush), tinta de labios (Lip Tint) y máscara de pestañas en linda caja de regalo.", img: "" },
-      { id: "br-m14", name: "Set Holiday Glam (Sombras + Gloss Rojo)", category: "Maquillaje", price: 15.00, stock: 5, desc: "01- Sombras + gloss rojo\n02- Sombras + gloss tornasol", img: "" },
-      { id: "br-m15", name: "Calendario de Adviento x 12 días -Max Glow", category: "Maquillaje", price: 53.00, stock: 5, desc: "💸 $45 (divisas) | $53,00 (tasa BCV)\nExclusivo calendario de adviento en presentación de bolsa de regalo de lujo con 12 sorpresas de maquillaje.", img: "" },
-      { id: "br-m16", name: "Lip gloss -Max Glow", category: "Maquillaje", price: 4.95, stock: 5, desc: "Tonos:\n✨ Poppy ✨ Claret ✨ Maroon ✨ Cinnamon ✨ Syrup ✨ Cocoa\nBrillo labial con efecto voluminizador y acabado cristalino jugoso.", img: "" },
-      { id: "br-m17", name: "Labial Silky Matte -Salome", category: "Maquillaje", price: 8.55, stock: 5, desc: "6 tonos disponibles 💋", img: "" },
-      { id: "br-m18", name: "Tinta y blush -ELF", category: "Maquillaje", price: 20.38, stock: 5, desc: "Original 🇺🇸\nUna tinta/ rubor multiusos con textura hidratante y acuosa transparente y duradera. TIENE DEMASIADA DURABILIDAD", img: "" },
-      { id: "br-m19", name: "Delineador líquido -Max Glow", category: "Maquillaje", price: 5.10, stock: 5, desc: "Alta durabilidad", img: "" },
-      { id: "br-m20", name: "Pestañina false lash effect", category: "Maquillaje", price: 6.45, stock: 5, desc: "Cepillo de punta circular perfecto para obtener pestañas más largas, voluminosas y dramáticas. A prueba de agua 💦", img: "" },
-      { id: "br-m21", name: "Pestañina big eyes 💗 -Dolce Bella", category: "Maquillaje", price: 6.42, stock: 5, desc: "Alcanza hasta las pestañas más finas, ofrece volumen y definición en una sola pasada. Resistente al agua.", img: "" },
-      { id: "br-m22", name: "Iluminador en polvo -Max Glow", category: "Maquillaje", price: 6.99, stock: 5, desc: "Iluminador compacto en polvo de textura horneada y alta pigmentación que aporta un destello radiante y luminoso.", img: "" },
-      { id: "br-m23", name: "Iluminador bling bling -Max Glow", category: "Maquillaje", price: 9.10, stock: 5, desc: "Tonos: 01-02-03\nIluminador con atomizador tipo puff ideal para dar brillo sutil y glamuroso en cuerpo y cabello.", img: "" },
-      { id: "br-m24", name: "Polvo suelto -Max Glow", category: "Maquillaje", price: 7.22, stock: 5, desc: "Tonos: 01-02-03\nPolvo suelto ultrafino ideal para sellar y matificar el maquillaje con acabado suave y aterciopelado.", img: "" },
-      { id: "br-m25", name: "Fijador matte en spray -Max Glow", category: "Maquillaje", price: 11.00, stock: 5, desc: "Spray sellador de fórmula ligera y acabado mate que controla el brillo y prolonga la duración del maquillaje.", img: "" },
-      { id: "br-m26", name: "Fijador de maquillaje -Dolce Bella", category: "Maquillaje", price: 9.62, stock: 5, desc: "Sella tu maquillaje con fórmula ligera y resistente, libre de aceites y parabenos, con extractos de plantas.", img: "" },
-      { id: "br-m27", name: "Primer -ELF", category: "Maquillaje", price: 23.99, stock: 5, desc: "Original 🇺🇸\nPrebase facial en gel con ácido hialurónico que suaviza e hidrata la piel mientras agarra el maquillaje todo el día. No comedogénico, 100% vegano y cruelty-free.", img: "" },
-      { id: "br-m28", name: "Blush compacto -Salome", category: "Maquillaje", price: 7.20, stock: 5, desc: "Dos tonos disponibles ✨\nVersátil: úsalo como rubor, sombra de ojos o labial con lipgloss 💋", img: "" },
-      { id: "br-m29", name: "Rubor líquido cremoso -Dolce Bella", category: "Maquillaje", price: 11.26, stock: 5, desc: "Tono: Aurora\nIdeal para labios y mejillas. Textura ligera, hidratación intensa con aceite de jojoba y almendras dulces. Vegano y cruelty-free.", img: "" },
-      { id: "br-m30", name: "Rubor en barra -Salome", category: "Maquillaje", price: 8.18, stock: 5, desc: "Tres tonos disponibles 💋\nVersatile Blush Stick de alta pigmentación, fórmula hidratante y acabado jugoso y luminoso.", img: "" },
+      { id: "br-m01", name: "Contorno en barra -Max Glow", category: "Maquillaje", price: 7.42, stock: 5, desc: "4 tonos disponibles (02, 03, 04, 05).", imgs: [], active: true, order: 1 },
+      { id: "br-m02", name: "Contorno líquido -Sheglam", category: "Maquillaje", price: 13.00, stock: 5, desc: "Dos tonos disponibles:\n• Maple Syrup\n• Warm Honey\nMatte Contour — Define & Sculpt.", imgs: [], active: true, order: 2 },
+      { id: "br-m03", name: "Paleta de contorno en polvo -Salome", category: "Maquillaje", price: 10.30, stock: 5, desc: "4 maravillosos tonos ✨", imgs: [], active: true, order: 3 },
+      { id: "br-m04", name: "Brow lamination -Max Glow", category: "Maquillaje", price: 6.98, stock: 5, desc: "Gel laminador transparente que peina, fija y levanta las cejas para lograr un efecto laminado de salón con acabado natural y duradero.", imgs: [], active: true, order: 4 },
+      { id: "br-m05", name: "Lápiz para Cejas Brow Shape -Max Glow", category: "Maquillaje", price: 4.99, stock: 5, desc: "Lápiz retráctil de punta ultrafina ideal para definir, rellenar y dar forma natural a las cejas pelo a pelo. Incluye cepillo (spoolie) integrado para difuminar y peinar.\n\nTonos: 2-3-4", imgs: [], active: true, order: 5 },
+      { id: "br-m06", name: "Stay It Eyebrow Gel -Max Glow", category: "Maquillaje", price: 6.38, stock: 5, desc: "Gel transparente de fijación duradera, diseñado para moldear y mantener el arco de las cejas perfectamente en su lugar durante todo el día.", imgs: [], active: true, order: 6 },
+      { id: "br-m07", name: "Corrector líquido -Dolce Bella", category: "Maquillaje", price: 7.68, stock: 5, desc: "Todos los tonos disponibles ✅\n1-Carmel\n2-Ivory\n3-Honey\n4-Beige", imgs: [], active: true, order: 7 },
+      { id: "br-m08", name: "Corrector hidratante -ELF", category: "Maquillaje", price: 21.00, stock: 5, desc: "Original 🇺🇸\nDe los favoritos en el mundo del maquillaje.\n✅ Tres tonos disponibles: Fair Rose, Fair Warm y Fair Beige.", imgs: [], active: true, order: 8 },
+      { id: "br-m09", name: "Base photofocus -Wet and Wild", category: "Maquillaje", price: 17.99, stock: 5, desc: "Original\n• Mate (Matte): Ideal para pieles mixtas a grasas. Acabado natural que controla el brillo y evita el efecto flashback.\n• Luminosa / Hidratante (Dewy): Ideal para pieles normales a secas, aspecto fresco y jugoso.\nTonos: Cream Beige, Bronze Beige, Classic Beige y Soft Ivory.", imgs: [], active: true, order: 9 },
+      { id: "br-m10", name: "Limpiador de brochas -Max Glow", category: "Maquillaje", price: 9.50, stock: 5, desc: "60ml\nLimpiador instantáneo en spray diseñado para remover restos de maquillaje e impurezas de tus brochas al instante, sin necesidad de esperar el secado.", imgs: [], active: true, order: 10 },
+      { id: "br-m11", name: "Rizador de pestañas -Max Glow", category: "Maquillaje", price: 5.00, stock: 5, desc: "Dos tonos disponibles.", imgs: [], active: true, order: 11 },
+      { id: "br-m12", name: "Brocha para contorneado facial", category: "Maquillaje", price: 4.98, stock: 5, desc: "Ideal para polvos sueltos, bronzer, base", imgs: [], active: true, order: 12 },
+      { id: "br-m13", name: "Kit Christmas Ultimate Glow", category: "Maquillaje", price: 15.00, stock: 5, desc: "Set de maquillaje edición navideña de 3 piezas coordinadas: rubor con iluminador (Highlight Blush), tinta de labios (Lip Tint) y máscara de pestañas en linda caja de regalo.", imgs: [], active: true, order: 13 },
+      { id: "br-m14", name: "Set Holiday Glam (Sombras + Gloss Rojo)", category: "Maquillaje", price: 15.00, stock: 5, desc: "01- Sombras + gloss rojo\n02- Sombras + gloss tornasol", imgs: [], active: true, order: 14 },
+      { id: "br-m15", name: "Calendario de Adviento x 12 días -Max Glow", category: "Maquillaje", price: 53.00, stock: 5, desc: "💸 $45 (divisas) | $53,00 (tasa BCV)\nExclusivo calendario de adviento en presentación de bolsa de regalo de lujo con 12 sorpresas de maquillaje.", imgs: [], active: true, order: 15 },
+      { id: "br-m16", name: "Lip gloss -Max Glow", category: "Maquillaje", price: 4.95, stock: 5, desc: "Tonos:\n✨ Poppy ✨ Claret ✨ Maroon ✨ Cinnamon ✨ Syrup ✨ Cocoa\nBrillo labial con efecto voluminizador y acabado cristalino jugoso.", imgs: [], active: true, order: 16 },
+      { id: "br-m17", name: "Labial Silky Matte -Salome", category: "Maquillaje", price: 8.55, stock: 5, desc: "6 tonos disponibles 💋", imgs: [], active: true, order: 17 },
+      { id: "br-m18", name: "Tinta y blush -ELF", category: "Maquillaje", price: 20.38, stock: 5, desc: "Original 🇺🇸\nUna tinta/ rubor multiusos con textura hidratante y acuosa transparente y duradera. TIENE DEMASIADA DURABILIDAD", imgs: [], active: true, order: 18 },
+      { id: "br-m19", name: "Delineador líquido -Max Glow", category: "Maquillaje", price: 5.10, stock: 5, desc: "Alta durabilidad", imgs: [], active: true, order: 19 },
+      { id: "br-m20", name: "Pestañina false lash effect", category: "Maquillaje", price: 6.45, stock: 5, desc: "Cepillo de punta circular perfecto para obtener pestañas más largas, voluminosas y dramáticas. A prueba de agua 💦", imgs: [], active: true, order: 20 },
+      { id: "br-m21", name: "Pestañina big eyes 💗 -Dolce Bella", category: "Maquillaje", price: 6.42, stock: 5, desc: "Alcanza hasta las pestañas más finas, ofrece volumen y definición en una sola pasada. Resistente al agua.", imgs: [], active: true, order: 21 },
+      { id: "br-m22", name: "Iluminador en polvo -Max Glow", category: "Maquillaje", price: 6.99, stock: 5, desc: "Iluminador compacto en polvo de textura horneada y alta pigmentación que aporta un destello radiante y luminoso.", imgs: [], active: true, order: 22 },
+      { id: "br-m23", name: "Iluminador bling bling -Max Glow", category: "Maquillaje", price: 9.10, stock: 5, desc: "Tonos: 01-02-03\nIluminador con atomizador tipo puff ideal para dar brillo sutil y glamuroso en cuerpo y cabello.", imgs: [], active: true, order: 23 },
+      { id: "br-m24", name: "Polvo suelto -Max Glow", category: "Maquillaje", price: 7.22, stock: 5, desc: "Tonos: 01-02-03\nPolvo suelto ultrafino ideal para sellar y matificar el maquillaje con acabado suave y aterciopelado.", imgs: [], active: true, order: 24 },
+      { id: "br-m25", name: "Fijador matte en spray -Max Glow", category: "Maquillaje", price: 11.00, stock: 5, desc: "Spray sellador de fórmula ligera y acabado mate que controla el brillo y prolonga la duración del maquillaje.", imgs: [], active: true, order: 25 },
+      { id: "br-m26", name: "Fijador de maquillaje -Dolce Bella", category: "Maquillaje", price: 9.62, stock: 5, desc: "Sella tu maquillaje con fórmula ligera y resistente, libre de aceites y parabenos, con extractos de plantas.", imgs: [], active: true, order: 26 },
+      { id: "br-m27", name: "Primer -ELF", category: "Maquillaje", price: 23.99, stock: 5, desc: "Original 🇺🇸\nPrebase facial en gel con ácido hialurónico que suaviza e hidrata la piel mientras agarra el maquillaje todo el día. No comedogénico, 100% vegano y cruelty-free.", imgs: [], active: true, order: 27 },
+      { id: "br-m28", name: "Blush compacto -Salome", category: "Maquillaje", price: 7.20, stock: 5, desc: "Dos tonos disponibles ✨\nVersátil: úsalo como rubor, sombra de ojos o labial con lipgloss 💋", imgs: [], active: true, order: 28 },
+      { id: "br-m29", name: "Rubor líquido cremoso -Dolce Bella", category: "Maquillaje", price: 11.26, stock: 5, desc: "Tono: Aurora\nIdeal para labios y mejillas. Textura ligera, hidratación intensa con aceite de jojoba y almendras dulces. Vegano y cruelty-free.", imgs: [], active: true, order: 29 },
+      { id: "br-m30", name: "Rubor en barra -Salome", category: "Maquillaje", price: 8.18, stock: 5, desc: "Tres tonos disponibles 💋\nVersatile Blush Stick de alta pigmentación, fórmula hidratante y acabado jugoso y luminoso.", imgs: [], active: true, order: 30 },
 
       // SKINCARE (18)
-      { id: "br-s01", name: "Antibacteriales ✨", category: "Skincare", price: 8.00, stock: 5, desc: "Original — 40ml (Serendipity 3 Butter Chiffon Scent Hand Sanitizer).", img: "" },
-      { id: "br-s02", name: "Mascarilla con Colágeno -Bioaqua", category: "Skincare", price: 2.10, stock: 5, desc: "Mascarilla hidratante profunda con colágeno. Antiarrugas, reafirmante, nutrición y reparación.", img: "" },
-      { id: "br-s03", name: "Mascarillas faciales -Bioaqua / Sadoer", category: "Skincare", price: 1.50, stock: 5, desc: "Variedad: Resurrection Grass, Strawberry, Freshen Orange, Vitamin C, Pomegranate, Turmeric y Green Tea.", img: "" },
-      { id: "br-s04", name: "Gel aloe Vera -Bioaqua", category: "Skincare", price: 7.16, stock: 5, desc: "✅ Hidrata profundamente sin sensación grasa\n✅ Calma irritaciones\n✅ Reduce rojeces\n✅ Acelera cicatrización\n✅ Refresca y desinflama. Ideal para todo tipo de piel.", img: "" },
-      { id: "br-s05", name: "Crema hidratante rosas y ácido hialurónico-Bioaqua", category: "Skincare", price: 7.86, stock: 5, desc: "Tratamiento facial hidratante y rejuvenecedor con ácido hialurónico y extracto de rosas 💖", img: "" },
-      { id: "br-s06", name: "Crema hidratante W/ Niacinamida -Sadoer", category: "Skincare", price: 4.90, stock: 5, desc: "Tratamiento rejuvenecedor que mejora la elasticidad y reduce manchas. Textura ligera con aroma a durazno.", img: "" },
-      { id: "br-s07", name: "Bálsamo limpiador desmaquillante -Salome", category: "Skincare", price: 14.00, stock: 5, desc: "100 gramos. Limpiador facial en bálsamo que disuelve el maquillaje al instante mientras hidrata la barrera de tu piel.", img: "" },
-      { id: "br-s08", name: "Toallitas desmaquillantes -Bioaqua", category: "Skincare", price: 3.10, stock: 5, desc: "🩵 Desmaquilla con suavidad y eficacia sin irritar la piel. Tejido ultra suave con frescura única.", img: "" },
-      { id: "br-s09", name: "Parches antiacné masculinos -Bioaqua", category: "Skincare", price: 4.00, stock: 5, desc: "Cuidado intensivo hidrocoloide, resistente al sudor y al agua. Trae 36 parches discretos uso día y noche.", img: "" },
-      { id: "br-s10", name: "Jabón Facial Men -Sadoer", category: "Skincare", price: 5.98, stock: 5, desc: "Con ácido salicílico y centella asiática. Limpia profundamente, controla grasa y limpia poros.", img: "" },
-      { id: "br-s11", name: "Hidratante Men -Sadoer", category: "Skincare", price: 2.50, stock: 5, desc: "Con vitamina E", img: "" },
-      { id: "br-s12", name: "Jabón facial Rosas y ácido Hialurónico-Bioaqua", category: "Skincare", price: 8.40, stock: 5, desc: "Limpiador facial de rosa y 98% ácido hialurónico que limpia y refresca sin resecar 🩷💙", img: "" },
-      { id: "br-s13", name: "Jabón facial ácido salicilico -Bioaqua", category: "Skincare", price: 8.50, stock: 5, desc: "Exfoliante que penetra los poros, elimina grasa y previene brotes de acné. Regula sebo y mejora la textura 💚", img: "" },
-      { id: "br-s14", name: "Jabón facial centella asiática-Bioaqua", category: "Skincare", price: 7.40, stock: 5, desc: "Fórmula suave que limpia, calma irritaciones, estimula colágeno y controla grasa. Ideal para pieles con acné 💚", img: "" },
-      { id: "br-s15", name: "Magnesium en gomitas -Wholesome Health", category: "Skincare", price: 21.98, stock: 5, desc: "Original — 60 gomitas sabor frutos rojos. Promueve relajación, salud muscular, ánimo y enfoque.", img: "" },
-      { id: "br-s16", name: "Parches hidratantes para los ojos -Sadoer", category: "Skincare", price: 1.10, stock: 5, desc: "Parches de hidrogel con ácido hialurónico para hidratar el contorno, refrescar la mirada y suavizar líneas finas.", img: "" },
-      { id: "br-s17", name: "Parches para el acné ⭐", category: "Skincare", price: 3.50, stock: 5, desc: "Ácido salicílico + esencia de té", img: "" },
-      { id: "br-s18", name: "Parche antiacné Ácido Tranexamico-Bioaqua", category: "Skincare", price: 3.00, stock: 5, desc: "Tratamientos hidrocoloides para proteger brotes, absorber impurezas y prevenir marcas oscuras post-imperfecciones 🩷", img: "" },
+      { id: "br-s01", name: "Antibacteriales ✨", category: "Skincare", price: 8.00, stock: 5, desc: "Original — 40ml (Serendipity 3 Butter Chiffon Scent Hand Sanitizer).", imgs: [], active: true, order: 31 },
+      { id: "br-s02", name: "Mascarilla con Colágeno -Bioaqua", category: "Skincare", price: 2.10, stock: 5, desc: "Mascarilla hidratante profunda con colágeno. Antiarrugas, reafirmante, nutrición y reparación.", imgs: [], active: true, order: 32 },
+      { id: "br-s03", name: "Mascarillas faciales -Bioaqua / Sadoer", category: "Skincare", price: 1.50, stock: 5, desc: "Variedad: Resurrection Grass, Strawberry, Freshen Orange, Vitamin C, Pomegranate, Turmeric y Green Tea.", imgs: [], active: true, order: 33 },
+      { id: "br-s04", name: "Gel aloe Vera -Bioaqua", category: "Skincare", price: 7.16, stock: 5, desc: "✅ Hidrata profundamente sin sensación grasa\n✅ Calma irritaciones\n✅ Reduce rojeces\n✅ Acelera cicatrización\n✅ Refresca y desinflama. Ideal para todo tipo de piel.", imgs: [], active: true, order: 34 },
+      { id: "br-s05", name: "Crema hidratante rosas y ácido hialurónico-Bioaqua", category: "Skincare", price: 7.86, stock: 5, desc: "Tratamiento facial hidratante y rejuvenecedor con ácido hialurónico y extracto de rosas 💖", imgs: [], active: true, order: 35 },
+      { id: "br-s06", name: "Crema hidratante W/ Niacinamida -Sadoer", category: "Skincare", price: 4.90, stock: 5, desc: "Tratamiento rejuvenecedor que mejora la elasticidad y reduce manchas. Textura ligera con aroma a durazno.", imgs: [], active: true, order: 36 },
+      { id: "br-s07", name: "Bálsamo limpiador desmaquillante -Salome", category: "Skincare", price: 14.00, stock: 5, desc: "100 gramos. Limpiador facial en bálsamo que disuelve el maquillaje al instante mientras hidrata la barrera de tu piel.", imgs: [], active: true, order: 37 },
+      { id: "br-s08", name: "Toallitas desmaquillantes -Bioaqua", category: "Skincare", price: 3.10, stock: 5, desc: "🩵 Desmaquilla con suavidad y eficacia sin irritar la piel. Tejido ultra suave con frescura única.", imgs: [], active: true, order: 38 },
+      { id: "br-s09", name: "Parches antiacné masculinos -Bioaqua", category: "Skincare", price: 4.00, stock: 5, desc: "Cuidado intensivo hidrocoloide, resistente al sudor y al agua. Trae 36 parches discretos uso día y noche.", imgs: [], active: true, order: 39 },
+      { id: "br-s10", name: "Jabón Facial Men -Sadoer", category: "Skincare", price: 5.98, stock: 5, desc: "Con ácido salicílico y centella asiática. Limpia profundamente, controla grasa y limpia poros.", imgs: [], active: true, order: 40 },
+      { id: "br-s11", name: "Hidratante Men -Sadoer", category: "Skincare", price: 2.50, stock: 5, desc: "Con vitamina E", imgs: [], active: true, order: 41 },
+      { id: "br-s12", name: "Jabón facial Rosas y ácido Hialurónico-Bioaqua", category: "Skincare", price: 8.40, stock: 5, desc: "Limpiador facial de rosa y 98% ácido hialurónico que limpia y refresca sin resecar 🩷💙", imgs: [], active: true, order: 42 },
+      { id: "br-s13", name: "Jabón facial ácido salicilico -Bioaqua", category: "Skincare", price: 8.50, stock: 5, desc: "Exfoliante que penetra los poros, elimina grasa y previene brotes de acné. Regula sebo y mejora la textura 💚", imgs: [], active: true, order: 43 },
+      { id: "br-s14", name: "Jabón facial centella asiática-Bioaqua", category: "Skincare", price: 7.40, stock: 5, desc: "Fórmula suave que limpia, calma irritaciones, estimula colágeno y controla grasa. Ideal para pieles con acné 💚", imgs: [], active: true, order: 44 },
+      { id: "br-s15", name: "Magnesium en gomitas -Wholesome Health", category: "Skincare", price: 21.98, stock: 5, desc: "Original — 60 gomitas sabor frutos rojos. Promueve relajación, salud muscular, ánimo y enfoque.", imgs: [], active: true, order: 45 },
+      { id: "br-s16", name: "Parches hidratantes para los ojos -Sadoer", category: "Skincare", price: 1.10, stock: 5, desc: "Parches de hidrogel con ácido hialurónico para hidratar el contorno, refrescar la mirada y suavizar líneas finas.", imgs: [], active: true, order: 46 },
+      { id: "br-s17", name: "Parches para el acné ⭐", category: "Skincare", price: 3.50, stock: 5, desc: "Ácido salicílico + esencia de té", imgs: [], active: true, order: 47 },
+      { id: "br-s18", name: "Parche antiacné Ácido Tranexamico-Bioaqua", category: "Skincare", price: 3.00, stock: 5, desc: "Tratamientos hidrocoloides para proteger brotes, absorber impurezas y prevenir marcas oscuras post-imperfecciones 🩷", imgs: [], active: true, order: 48 },
 
       // REGALOS (5)
-      { id: "br-r01", name: "Gift card -Beauty Rey", category: "Regalos", price: 10.00, stock: 5, desc: "Solicita tu gift card con el monto de tu preferencia ✨ disponible digital e impresa. (Monto referencial $10,00).", img: "" },
-      { id: "br-r02", name: "Arreglos personalizados", category: "Regalos", price: 15.00, stock: 5, desc: "SOMOS TUS CÓMPLICES 🧚‍♀️✅\n🟢 Ramos a partir de $15,00\n🟣 Flores a partir de $15,00\n🟡 Caja de corazones a partir de $20,00\nTODO BAJO PEDIDO (mínimo una semana, 55% para realizar).", img: "" },
-      { id: "br-r03", name: "Portaretratos", category: "Regalos", price: 9.50, stock: 5, desc: "Impresos en papel fotográfico, diseño personalizado.\n• Pequeños (10x15cm): $9,50\n• Medianos (13x18cm): $13,99\n• Grandes (20x25cm): $15,99\nExtras: Luces $2,00. BAJO PEDIDO (50% inicial).", img: "" },
-      { id: "br-r04", name: "Lámpara de proyección de Atardecer", category: "Regalos", price: 12.00, stock: 5, desc: "💘💘💘💘 Medidas aprox.: 7cm x 9cm con cable USB.", img: "" },
-      { id: "br-r05", name: "Vasos vineros", category: "Regalos", price: 12.60, stock: 5, desc: "Vasos vineros térmicos con tapa en colores rojo, morado, negro, azul y rosado.", img: "" },
+      { id: "br-r01", name: "Gift card -Beauty Rey", category: "Regalos", price: 10.00, stock: 5, desc: "Solicita tu gift card con el monto de tu preferencia ✨ disponible digital e impresa. (Monto referencial $10,00).", imgs: [], active: true, order: 49 },
+      { id: "br-r02", name: "Arreglos personalizados", category: "Regalos", price: 15.00, stock: 5, desc: "SOMOS TUS CÓMPLICES 🧚‍♀️✅\n🟢 Ramos a partir de $15,00\n🟣 Flores a partir de $15,00\n🟡 Caja de corazones a partir de $20,00\nTODO BAJO PEDIDO (mínimo una semana, 55% para realizar).", imgs: [], active: true, order: 50 },
+      { id: "br-r03", name: "Portaretratos", category: "Regalos", price: 9.50, stock: 5, desc: "Impresos en papel fotográfico, diseño personalizado.\n• Pequeños (10x15cm): $9,50\n• Medianos (13x18cm): $13,99\n• Grandes (20x25cm): $15,99\nExtras: Luces $2,00. BAJO PEDIDO (50% inicial).", imgs: [], active: true, order: 51 },
+      { id: "br-r04", name: "Lámpara de proyección de Atardecer", category: "Regalos", price: 12.00, stock: 5, desc: "💘💘💘💘 Medidas aprox.: 7cm x 9cm con cable USB.", imgs: [], active: true, order: 52 },
+      { id: "br-r05", name: "Vasos vineros", category: "Regalos", price: 12.60, stock: 5, desc: "Vasos vineros térmicos con tapa en colores rojo, morado, negro, azul y rosado.", imgs: [], active: true, order: 53 },
 
       // CARTERAS Y ACCESORIOS (9)
-      { id: "br-a01", name: "Cadena dije flor", category: "Carteras y Accesorios", price: 9.50, stock: 5, desc: "Acero inoxidable", img: "" },
-      { id: "br-a02", name: "Zarcillos tipo topo", category: "Carteras y Accesorios", price: 3.00, stock: 5, desc: "Acero inoxidable. Disponible en plateado y dorado.", img: "" },
-      { id: "br-a03", name: "Anillos pack de tres 💛", category: "Carteras y Accesorios", price: 10.99, stock: 5, desc: "Pack de tres anillos. Disponible en tricolor (Size 17) y dorado (Size 18).", img: "" },
-      { id: "br-a04", name: "Silver Cloud -Beauty Rey Bag", category: "Carteras y Accesorios", price: 15.60, stock: 5, desc: "Cartera modelo Silver Cloud del catálogo Beauty Rey Bag.", img: "" },
-      { id: "br-a05", name: "Bow Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 16.90, stock: 5, desc: "Cartera modelo Bow Bag con lazo del catálogo Beauty Rey Bag.", img: "" },
-      { id: "br-a06", name: "Perlas Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 17.64, stock: 5, desc: "Cartera modelo Perlas Bag negra con detalle de perlas.", img: "" },
-      { id: "br-a07", name: "Fashion Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 19.52, stock: 5, desc: "Cartera modelo Fashion Bag negra con cadena.", img: "" },
-      { id: "br-a08", name: "Cuadros Celeste/Blanco -Beauty Rey Bag", category: "Carteras y Accesorios", price: 18.90, stock: 5, desc: "Cartera modelo Cuadros en tonos celeste y blanco.", img: "" },
-      { id: "br-a09", name: "Cuadros Negro/Denim -Beauty Rey Bag", category: "Carteras y Accesorios", price: 18.90, stock: 5, desc: "Cartera modelo Cuadros en tonos negro y denim.", img: "" },
+      { id: "br-a01", name: "Cadena dije flor", category: "Carteras y Accesorios", price: 9.50, stock: 5, desc: "Acero inoxidable", imgs: [], active: true, order: 54 },
+      { id: "br-a02", name: "Zarcillos tipo topo", category: "Carteras y Accesorios", price: 3.00, stock: 5, desc: "Acero inoxidable. Disponible en plateado y dorado.", imgs: [], active: true, order: 55 },
+      { id: "br-a03", name: "Anillos pack de tres 💛", category: "Carteras y Accesorios", price: 10.99, stock: 5, desc: "Pack de tres anillos. Disponible en tricolor (Size 17) y dorado (Size 18).", imgs: [], active: true, order: 56 },
+      { id: "br-a04", name: "Silver Cloud -Beauty Rey Bag", category: "Carteras y Accesorios", price: 15.60, stock: 5, desc: "Cartera modelo Silver Cloud del catálogo Beauty Rey Bag.", imgs: [], active: true, order: 57 },
+      { id: "br-a05", name: "Bow Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 16.90, stock: 5, desc: "Cartera modelo Bow Bag con lazo del catálogo Beauty Rey Bag.", imgs: [], active: true, order: 58 },
+      { id: "br-a06", name: "Perlas Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 17.64, stock: 5, desc: "Cartera modelo Perlas Bag negra con detalle de perlas.", imgs: [], active: true, order: 59 },
+      { id: "br-a07", name: "Fashion Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 19.52, stock: 5, desc: "Cartera modelo Fashion Bag negra con cadena.", imgs: [], active: true, order: 60 },
+      { id: "br-a08", name: "Cuadros Celeste/Blanco -Beauty Rey Bag", category: "Carteras y Accesorios", price: 18.90, stock: 5, desc: "Cartera modelo Cuadros en tonos celeste y blanco.", imgs: [], active: true, order: 61 },
+      { id: "br-a09", name: "Cuadros Negro/Denim -Beauty Rey Bag", category: "Carteras y Accesorios", price: 18.90, stock: 5, desc: "Cartera modelo Cuadros en tonos negro y denim.", imgs: [], active: true, order: 62 },
 
       // CABELLO (3)
-      { id: "br-c01", name: "Cápsulas para cabello -Kiss beauty", category: "Cabello", price: 5.70, stock: 5, desc: "• Brilliant Shine (Amarillas): Brillo espejo para cabellos opacos.\n• Hair Growth (Rosadas): Fortalecer y estimular crecimiento.\n• Hair Vitality (Naranjas): Devolver brillo y fuerza a cabellos quebradizos.", img: "" },
-      { id: "br-c02", name: "Lovia Hair Color: Tono 6/88 Rojo Cereza", category: "Cabello", price: 3.00, stock: 5, desc: "❤️ Máxima Intensidad ❤️ 100% Cobertura de Canas ❤️ Brillo de Espejo ❤️ Calidad Profesional Lovia.", img: "" },
-      { id: "br-c03", name: "Peines", category: "Cabello", price: 1.50, stock: 5, desc: "Peines Retro Style disponibles en azul, negro y rosado.", img: "" }
+      { id: "br-c01", name: "Cápsulas para cabello -Kiss beauty", category: "Cabello", price: 5.70, stock: 5, desc: "• Brilliant Shine (Amarillas): Brillo espejo para cabellos opacos.\n• Hair Growth (Rosadas): Fortalecer y estimular crecimiento.\n• Hair Vitality (Naranjas): Devolver brillo y fuerza a cabellos quebradizos.", imgs: [], active: true, order: 63 },
+      { id: "br-c02", name: "Lovia Hair Color: Tono 6/88 Rojo Cereza", category: "Cabello", price: 3.00, stock: 5, desc: "❤️ Máxima Intensidad ❤️ 100% Cobertura de Canas ❤️ Brillo de Espejo ❤️ Calidad Profesional Lovia.", imgs: [], active: true, order: 64 },
+      { id: "br-c03", name: "Peines", category: "Cabello", price: 1.50, stock: 5, desc: "Peines Retro Style disponibles en azul, negro y rosado.", imgs: [], active: true, order: 65 }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -1511,7 +1684,11 @@
     let cart = {};
     let activeCategory = 'Todos';
     let galleryIndex = {};
-    let uploadedImgBase64 = '';
+    let formImages = [];
+    let lightboxImages = [];
+    let lightboxIdx = 0;
+    let cardObserver = null;
+    let searchTimer = null;
     let firestoreApi = null;
     let isCloudConnected = false;
 
@@ -1520,7 +1697,6 @@
     const isDirectAdminMode = urlParams.get('admin') === '1';
 
     document.addEventListener('DOMContentLoaded', async () => {
-      // Cargar logo y portadas desde ./imagenes.js (con respaldo automático si se ve aislado)
       document.getElementById('navbar-logo').src = window.BEAUTY_REY_LOGO || FALLBACK_LOGO_SVG;
       const colImgs = window.BEAUTY_REY_COL_IMAGES || FALLBACK_COL_IMAGES;
       document.getElementById('col-img-maq').src = colImgs.maq || FALLBACK_COL_IMAGES.maq;
@@ -1533,8 +1709,9 @@
         document.getElementById('btn-open-admin').classList.add('hidden');
       }
 
+      setupLightboxSwipe();
       renderCategories();
-      renderCatalog(true);
+      renderCatalog();
       updateCartUI();
       initSparkles();
       initGSAPAnimations();
@@ -1548,27 +1725,59 @@
       }
     });
 
+    function normalizeProduct(p, fallbackOrder = 999) {
+      const imgs = Array.isArray(p.imgs) && p.imgs.length
+        ? p.imgs.filter(Boolean)
+        : (p.img && p.img.trim() ? [p.img.trim()] : []);
+      return {
+        id: p.id,
+        name: p.name || 'Sin nombre',
+        category: p.category || 'Maquillaje',
+        price: Number(p.price || 0),
+        stock: Math.max(0, Number(p.stock || 0)),
+        desc: p.desc || '',
+        imgs,
+        img: imgs[0] || '',
+        active: p.active !== false,
+        order: typeof p.order === 'number' ? p.order : fallbackOrder
+      };
+    }
+
     function getProductImages(p) {
-      if (p.img && p.img.trim()) return [p.img];
+      if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs;
+      if (p.img && p.img.trim()) return [p.img.trim()];
       if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id]) && window.BEAUTY_REY_IMAGES[p.id].length) {
         return window.BEAUTY_REY_IMAGES[p.id];
       }
       return [getCategoryFallbackSvg(p.category)];
     }
 
+    function getRealPhotoCount(p) {
+      if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs.length;
+      if (p.img && p.img.trim()) return 1;
+      if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) return window.BEAUTY_REY_IMAGES[p.id].length;
+      return 0;
+    }
+
     function loadLocalState() {
       try {
-        const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS));
-        products = Array.isArray(p) && p.length ? p : structuredClone(DEFAULT_PRODUCTS);
+        const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS) || localStorage.getItem('beauty_rey_products_v3');
+        const parsed = raw ? JSON.parse(raw) : null;
+        products = Array.isArray(parsed) && parsed.length
+          ? parsed.map((p, i) => normalizeProduct(p, i + 1))
+          : DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i + 1));
       } catch {
-        products = structuredClone(DEFAULT_PRODUCTS);
+        products = DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i + 1));
       }
+      sortProductsInPlace();
+
       try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS));
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || localStorage.getItem('beauty_rey_settings_v3') || 'null');
         settings = { ...DEFAULT_SETTINGS, ...(s || {}) };
       } catch {
         settings = { ...DEFAULT_SETTINGS };
       }
+
       try {
         cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || {};
       } catch {
@@ -1576,13 +1785,20 @@
       }
     }
 
+    function sortProductsInPlace() {
+      products.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    }
+
     function persistLocalState() {
       try {
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
         localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
       } catch (e) {
-        console.warn('Error guardando en localStorage:', e);
+        console.warn('Memoria local llena:', e);
+        if (!isCloudConnected) {
+          showToast('Memoria local casi llena: conecta Firebase en Admin para guardar fotos ilimitadas');
+        }
       }
     }
 
@@ -1609,7 +1825,7 @@
             settings.bcvUpdatedAt = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
             persistLocalState();
             updateBCVDisplay();
-            renderCatalog(false);
+            renderCatalog();
             updateCartUI();
             if (showNotification) showToast(`Tasa BCV actualizada: Bs. ${formatBs(settings.bcvRate)}`);
             return;
@@ -1631,98 +1847,95 @@
       return Number(num || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // ==================== GSAP + SCROLLTRIGGER ====================
+    // ==================== ANIMACIONES FLUIDAS (GSAP + OBSERVER LIVIANO) ====================
     function initGSAPAnimations() {
       if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
       gsap.registerPlugin(ScrollTrigger);
       ScrollTrigger.config({ ignoreMobileResize: true });
 
       gsap.to('#scroll-progress', {
-        width: '100%', ease: 'none',
-        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.2 }
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.15 }
       });
 
       gsap.from('.hero-anim', {
-        y: 30, opacity: 0, duration: 0.95, stagger: 0.12, ease: 'power3.out'
+        y: 26, opacity: 0, duration: 0.85, stagger: 0.1, ease: 'power3.out', force3D: true
       });
 
       const centerpieceTl = gsap.timeline({
         scrollTrigger: {
-          trigger: '#inicio', start: 'top top', endTrigger: '#colecciones', end: 'top center', scrub: 1.1
+          trigger: '#inicio', start: 'top top', endTrigger: '#colecciones', end: 'top center', scrub: 0.8
         }
       });
 
       centerpieceTl
-        .to('#hero-centerpiece', { scale: 1.3, y: -24, rotation: 10, opacity: 0.9, ease: 'none' }, 0)
-        .to('#ring-outer', { rotation: 60, scale: 1.12, ease: 'none' }, 0)
-        .to('#ring-inner', { rotation: -80, scale: 0.9, ease: 'none' }, 0)
-        .to('#hero-centerpiece', { scale: 1.6, opacity: 0.1, y: -80, ease: 'none' }, 0.72);
+        .to('#hero-centerpiece', { scale: 1.25, y: -20, rotation: 8, opacity: 0.88, ease: 'none', force3D: true }, 0)
+        .to('#ring-outer', { rotation: 50, ease: 'none', force3D: true }, 0)
+        .to('#ring-inner', { rotation: -65, ease: 'none', force3D: true }, 0)
+        .to('#hero-centerpiece', { scale: 1.48, opacity: 0.08, y: -64, ease: 'none', force3D: true }, 0.72);
 
       gsap.utils.toArray('.story-reveal-left').forEach((el) => {
         gsap.from(el, {
-          x: -44, y: 34, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 86%', end: 'top 48%', scrub: 0.85 }
+          x: -28, y: 20, opacity: 0, duration: 0.7, ease: 'power2.out', force3D: true,
+          scrollTrigger: { trigger: el, start: 'top 86%', once: true }
         });
       });
 
       gsap.utils.toArray('.story-reveal-right').forEach((el) => {
         gsap.from(el, {
-          x: 44, y: 34, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 86%', end: 'top 48%', scrub: 0.85 }
+          x: 28, y: 20, opacity: 0, duration: 0.7, ease: 'power2.out', force3D: true,
+          scrollTrigger: { trigger: el, start: 'top 86%', once: true }
         });
       });
 
-      gsap.to('#marquee-track', {
-        xPercent: -30, ease: 'none',
-        scrollTrigger: { trigger: '.marquee-wrap', start: 'top bottom', end: 'bottom top', scrub: 0.8 }
-      });
-
       gsap.from('.col-anim', {
-        y: 48, scale: 0.9, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out',
-        scrollTrigger: { trigger: '.collections-grid', start: 'top 84%', toggleActions: 'play none none reverse' }
+        y: 30, opacity: 0, stagger: 0.08, duration: 0.65, ease: 'power2.out', force3D: true,
+        scrollTrigger: { trigger: '.collections-grid', start: 'top 86%', once: true }
       });
     }
 
-    function animateProductCardsOnScroll() {
-      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-      const cards = gsap.utils.toArray('.product-card');
-      if (!cards.length) return;
+    function observeProductCards() {
+      const cards = document.querySelectorAll('.product-card');
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach((c) => c.classList.add('in-view'));
+        return;
+      }
+      if (cardObserver) cardObserver.disconnect();
+      cardObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            cardObserver.unobserve(entry.target);
+          }
+        }
+      }, { rootMargin: '60px 0px' });
 
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.vars && st.vars.id === 'product-batch') st.kill();
-      });
-
-      gsap.set(cards, { opacity: 0, y: 34, scale: 0.92 });
-      ScrollTrigger.batch(cards, {
-        id: 'product-batch',
-        start: 'top 92%',
-        onEnter: (batch) => {
-          gsap.to(batch, {
-            opacity: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.05, ease: 'power3.out', overwrite: true
-          });
-        },
-        once: true
-      });
-      ScrollTrigger.refresh();
+      cards.forEach((card) => cardObserver.observe(card));
     }
 
-    // ==================== PARTÍCULAS CELESTES ====================
+    // ==================== PARTÍCULAS CELESTES (30 FPS + AUTO-PAUSA) ====================
     function initSparkles() {
       const canvas = document.getElementById('sparkles-canvas');
       const ctx = canvas.getContext('2d');
-      let w, h;
-      const dots = Array.from({ length: 34 }, () => ({
+      let w, h, lastTime = 0;
+      const dots = Array.from({ length: 22 }, () => ({
         x: Math.random(), y: Math.random(),
-        r: Math.random() * 2.2 + 0.8,
-        vy: Math.random() * 0.00022 + 0.00007,
-        alpha: Math.random() * 0.45 + 0.18
+        r: Math.random() * 2.1 + 0.8,
+        vy: Math.random() * 0.00038 + 0.00012,
+        alpha: Math.random() * 0.42 + 0.16
       }));
 
       function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
       resize();
-      window.addEventListener('resize', resize);
+      window.addEventListener('resize', resize, { passive: true });
 
-      function draw() {
+      function draw(ts) {
+        requestAnimationFrame(draw);
+        if (document.hidden || ts - lastTime < 33) return;
+        const catalogTop = document.getElementById('catalogo')?.getBoundingClientRect().top ?? 999;
+        if (catalogTop < 0) return;
+        lastTime = ts;
+
         ctx.clearRect(0, 0, w, h);
         for (const d of dots) {
           d.y -= d.vy;
@@ -1732,14 +1945,15 @@
           ctx.fillStyle = `rgba(56, 182, 255, ${d.alpha})`;
           ctx.fill();
         }
-        requestAnimationFrame(draw);
       }
-      draw();
+      requestAnimationFrame(draw);
     }
 
-    // ==================== CATÁLOGO, PESTAÑITA Y MINI GALERÍA ====================
+    // ==================== CATÁLOGO, SWIPE HORIZONTAL Y LIGHTBOX ====================
     function renderCategories() {
-      const cats = ['Todos', ...new Set(products.map((p) => p.category))];
+      const visible = products.filter((p) => p.active !== false);
+      const cats = ['Todos', ...new Set(visible.map((p) => p.category))];
+      if (!cats.includes(activeCategory)) activeCategory = 'Todos';
       const container = document.getElementById('category-pills');
       container.innerHTML = cats.map((cat) => `
         <button class="cat-pill ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
@@ -1749,12 +1963,17 @@
     function setCategory(cat) {
       activeCategory = cat;
       renderCategories();
-      renderCatalog(true);
+      renderCatalog();
     }
 
     function filterByCollection(cat) {
       setCategory(cat);
       document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function debouncedCatalogSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderCatalog(), 140);
     }
 
     function toggleDesc(btn) {
@@ -1763,53 +1982,96 @@
       btn.querySelector('.desc-label').textContent = isOpen ? 'Ocultar descripción' : 'Ver descripción';
     }
 
+    function onGalleryScroll(pid, trackEl) {
+      if (!trackEl.clientWidth) return;
+      const idx = Math.round(trackEl.scrollLeft / trackEl.clientWidth);
+      if (galleryIndex[pid] === idx) return;
+      galleryIndex[pid] = idx;
+      syncGalleryIndicators(pid, idx);
+    }
+
+    function syncGalleryIndicators(pid, idx) {
+      const dots = document.querySelectorAll(`[data-dots="${pid}"] .gallery-dot`);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      const counter = document.getElementById(`counter-${pid}`);
+      if (counter) {
+        const total = counter.dataset.total || dots.length;
+        counter.textContent = `${idx + 1} / ${total}`;
+      }
+    }
+
     function stepGallery(event, pid, delta) {
       event.stopPropagation();
-      const prod = products.find((p) => p.id === pid);
-      if (!prod) return;
-      const imgs = getProductImages(prod);
-      const cur = galleryIndex[pid] || 0;
-      const next = (cur + delta + imgs.length) % imgs.length;
-      setGallerySlide(event, pid, next);
+      const track = document.getElementById(`track-${pid}`);
+      if (!track) return;
+      const total = track.children.length;
+      const cur = Math.round(track.scrollLeft / (track.clientWidth || 1));
+      const next = (cur + delta + total) % total;
+      scrollGalleryTo(event, pid, next);
     }
 
-    function setGallerySlide(event, pid, index) {
-      event.stopPropagation();
-      const prod = products.find((p) => p.id === pid);
-      if (!prod) return;
-      const imgs = getProductImages(prod);
+    function scrollGalleryTo(event, pid, index) {
+      if (event) event.stopPropagation();
+      const track = document.getElementById(`track-${pid}`);
+      if (!track) return;
       galleryIndex[pid] = index;
-      const imgEl = document.getElementById(`img-${pid}`);
-      if (imgEl) imgEl.src = imgs[index];
-      const dots = document.querySelectorAll(`[data-dots="${pid}"] .gallery-dot`);
-      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+      syncGalleryIndicators(pid, index);
     }
 
-    function openLightbox(pid) {
+    function openLightbox(pid, slideIndex = 0) {
       const prod = products.find((p) => p.id === pid);
       if (!prod) return;
-      const imgs = getProductImages(prod);
-      const idx = galleryIndex[pid] || 0;
-      document.getElementById('lightbox-img').src = imgs[idx];
+      lightboxImages = getProductImages(prod);
+      lightboxIdx = Math.min(Math.max(0, slideIndex), lightboxImages.length - 1);
+      renderLightboxSlide();
       document.getElementById('lightbox').classList.add('open');
+    }
+
+    function renderLightboxSlide() {
+      document.getElementById('lightbox-img').src = lightboxImages[lightboxIdx];
+      const hasMany = lightboxImages.length > 1;
+      document.getElementById('lb-prev').classList.toggle('hidden', !hasMany);
+      document.getElementById('lb-next').classList.toggle('hidden', !hasMany);
+      const counter = document.getElementById('lb-counter');
+      counter.classList.toggle('hidden', !hasMany);
+      counter.textContent = `${lightboxIdx + 1} / ${lightboxImages.length}`;
+    }
+
+    function stepLightbox(delta) {
+      if (lightboxImages.length <= 1) return;
+      lightboxIdx = (lightboxIdx + delta + lightboxImages.length) % lightboxImages.length;
+      renderLightboxSlide();
     }
 
     function closeLightbox() {
       document.getElementById('lightbox').classList.remove('open');
     }
 
-    function renderCatalog(reAnimate = true) {
+    function setupLightboxSwipe() {
+      const lb = document.getElementById('lightbox');
+      let startX = 0;
+      lb.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', (e) => {
+        if (!lb.classList.contains('open') || lightboxImages.length <= 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
+    function renderCatalog() {
+      const visibleProducts = products.filter((p) => p.active !== false);
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-      const filtered = products.filter((p) => {
+      const filtered = visibleProducts.filter((p) => {
         const matchCat = activeCategory === 'Todos' || p.category === activeCategory;
         const matchText = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
         return matchCat && matchText;
       });
 
-      const totalUnits = products.reduce((sum, p) => sum + Math.max(0, Number(p.stock || 0)), 0);
-      document.getElementById('metric-products').textContent = products.length;
+      const totalUnits = visibleProducts.reduce((sum, p) => sum + Math.max(0, Number(p.stock || 0)), 0);
+      document.getElementById('metric-products').textContent = visibleProducts.length;
       document.getElementById('metric-units').textContent = totalUnits;
-      document.getElementById('catalog-count-label').textContent = `Mostrando ${filtered.length} de ${products.length} productos`;
+      document.getElementById('catalog-count-label').textContent = `Mostrando ${filtered.length} de ${visibleProducts.length} productos`;
 
       const grid = document.getElementById('products-grid');
       if (!filtered.length) {
@@ -1825,13 +2087,20 @@
         const stockText = stock === 0 ? 'Agotado' : `Disp: ${stock}`;
         const canAdd = stock > 0 && inCart < stock;
         const imgs = getProductImages(p);
-        const curIdx = Math.min(galleryIndex[p.id] || 0, imgs.length - 1);
+        const hasMany = imgs.length > 1;
 
-        const galleryControls = imgs.length > 1 ? `
+        const slidesHtml = imgs.map((src, i) => `
+          <div class="gallery-slide" onclick="openLightbox('${p.id}', ${i})" title="Toca para ampliar o desliza">
+            <img src="${src}" alt="${escapeHtml(p.name)} - Foto ${i + 1}" loading="lazy" decoding="async" onerror="handleImgError(this, '${escapeHtml(p.category)}')" />
+          </div>
+        `).join('');
+
+        const galleryControls = hasMany ? `
+          <span class="gallery-counter" id="counter-${p.id}" data-total="${imgs.length}">1 / ${imgs.length}</span>
           <div class="gallery-nav" onclick="event.stopPropagation()">
             <button class="gallery-arrow" onclick="stepGallery(event, '${p.id}', -1)" aria-label="Foto anterior">‹</button>
             <div class="gallery-dots" data-dots="${p.id}">
-              ${imgs.map((_, i) => `<button class="gallery-dot ${i === curIdx ? 'active' : ''}" onclick="setGallerySlide(event, '${p.id}', ${i})" aria-label="Foto ${i+1}"></button>`).join('')}
+              ${imgs.map((_, i) => `<button class="gallery-dot ${i === 0 ? 'active' : ''}" onclick="scrollGalleryTo(event, '${p.id}', ${i})" aria-label="Foto ${i + 1}"></button>`).join('')}
             </div>
             <button class="gallery-arrow" onclick="stepGallery(event, '${p.id}', 1)" aria-label="Foto siguiente">›</button>
           </div>
@@ -1839,8 +2108,10 @@
 
         return `
           <article class="product-card ${stock === 0 ? 'out-of-stock' : ''}">
-            <div class="product-img-wrap" onclick="openLightbox('${p.id}')" title="Toca para ampliar">
-              <img id="img-${p.id}" src="${imgs[curIdx]}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="handleImgError(this, '${escapeHtml(p.category)}')" />
+            <div class="product-img-wrap">
+              <div class="gallery-track" id="track-${p.id}" onscroll="onGalleryScroll('${p.id}', this)">
+                ${slidesHtml}
+              </div>
               <div class="product-badges">
                 <span class="badge-cat">${escapeHtml(p.category)}</span>
                 <span class="badge-stock ${stockClass}">${stockText}</span>
@@ -1873,13 +2144,13 @@
         `;
       }).join('');
 
-      if (reAnimate) animateProductCardsOnScroll();
+      observeProductCards();
     }
 
     // ==================== CARRITO Y WHATSAPP ====================
     function addToCart(productId) {
       const prod = products.find((p) => p.id === productId);
-      if (!prod || prod.stock <= 0) return;
+      if (!prod || prod.stock <= 0 || prod.active === false) return;
       const current = Number(cart[productId] || 0);
       if (current >= prod.stock) {
         showToast(`Solo quedan ${prod.stock} unidades disponibles`);
@@ -1887,7 +2158,7 @@
       }
       cart[productId] = current + 1;
       persistLocalState();
-      renderCatalog(false);
+      renderCatalog();
       updateCartUI();
       showToast(`Añadido: ${prod.name}`);
     }
@@ -1900,14 +2171,14 @@
       else if (next > prod.stock) { showToast(`Stock máximo: ${prod.stock}`); return; }
       else cart[productId] = next;
       persistLocalState();
-      renderCatalog(false);
+      renderCatalog();
       updateCartUI();
     }
 
     function updateCartUI() {
       const entries = Object.entries(cart)
         .map(([id, qty]) => ({ prod: products.find((p) => p.id === id), qty: Number(qty) }))
-        .filter((x) => x.prod && x.qty > 0);
+        .filter((x) => x.prod && x.prod.active !== false && x.qty > 0);
 
       let totalQty = 0, totalUsd = 0;
       const container = document.getElementById('cart-items-container');
@@ -1928,7 +2199,7 @@
           const thumb = getProductImages(prod)[0];
           return `
             <div class="cart-item">
-              <img src="${thumb}" alt="${escapeHtml(prod.name)}" onerror="handleImgError(this, '${escapeHtml(prod.category)}')" />
+              <img src="${thumb}" alt="${escapeHtml(prod.name)}" decoding="async" onerror="handleImgError(this, '${escapeHtml(prod.category)}')" />
               <div class="cart-item-info">
                 <div class="cart-item-name">${escapeHtml(prod.name)}</div>
                 <div class="cart-item-price">$${(validQty * prod.price).toFixed(2)} • Bs. ${formatBs(itemBs)}</div>
@@ -1954,7 +2225,7 @@
     function sendWhatsAppOrder() {
       const entries = Object.entries(cart)
         .map(([id, qty]) => ({ prod: products.find((p) => p.id === id), qty: Number(qty) }))
-        .filter((x) => x.prod && x.qty > 0);
+        .filter((x) => x.prod && x.prod.active !== false && x.qty > 0);
 
       if (!entries.length) { showToast('Agrega al menos un producto'); return; }
       const name = document.getElementById('customer-name').value.trim();
@@ -1983,8 +2254,9 @@
         totalUsd += subUsd;
         lines.push(`${idx + 1}. *${prod.name}*`);
         lines.push(`   Cant: ${qty} × $${Number(prod.price).toFixed(2)} = *$${subUsd.toFixed(2)}* (Bs. ${formatBs(subBs)})`);
-        if (prod.img && prod.img.startsWith('http')) {
-          lines.push(`   🖼️ Foto: ${prod.img}`);
+        const firstImg = getProductImages(prod)[0];
+        if (firstImg && firstImg.startsWith('http')) {
+          lines.push(`   🖼️ Foto: ${firstImg}`);
         }
       });
 
@@ -2005,7 +2277,7 @@
       document.getElementById('overlay').classList.toggle('open', open);
     }
 
-    // ==================== PANEL DE ADMINISTRACIÓN & MODALES ====================
+    // ==================== PANEL DE ADMINISTRACIÓN FÁCIL & MULTI-FOTO ====================
     function openPinModal() {
       document.getElementById('pin-input').value = '';
       document.getElementById('pin-error').classList.add('hidden');
@@ -2071,12 +2343,14 @@
     }
 
     function renderAdminInventory() {
+      const visibleCount = products.filter((p) => p.active !== false).length;
       const totalUnits = products.reduce((a, p) => a + Number(p.stock || 0), 0);
       const outCount = products.filter((p) => Number(p.stock || 0) === 0).length;
       const totalValueUsd = products.reduce((a, p) => a + (Number(p.price || 0) * Number(p.stock || 0)), 0);
 
+      document.getElementById('tab-btn-inventory').textContent = `📦 Inventario (${products.length})`;
       document.getElementById('admin-kpis').innerHTML = `
-        <div class="kpi-card"><div class="kpi-label">Productos</div><div class="kpi-val">${products.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Publicados</div><div class="kpi-val">${visibleCount} / ${products.length}</div></div>
         <div class="kpi-card"><div class="kpi-label">Stock Total</div><div class="kpi-val">${totalUnits}</div></div>
         <div class="kpi-card"><div class="kpi-label">Agotados</div><div class="kpi-val" style="color:var(--danger)">${outCount}</div></div>
         <div class="kpi-card"><div class="kpi-label">Valor Stock</div><div class="kpi-val" style="color:var(--success)">$${totalValueUsd.toFixed(0)}</div></div>
@@ -2085,32 +2359,71 @@
       const aq = (document.getElementById('admin-search')?.value || '').trim().toLowerCase();
       const list = products.filter((p) => !aq || p.name.toLowerCase().includes(aq) || p.category.toLowerCase().includes(aq));
 
-      document.getElementById('admin-products-list').innerHTML = list.map((p) => `
-        <div class="admin-row">
-          <img src="${getProductImages(p)[0]}" alt="" onerror="handleImgError(this, '${escapeHtml(p.category)}')" />
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">${escapeHtml(p.name)}</div>
-            <div style="font-size:11.5px; color:var(--ink-soft);">${escapeHtml(p.category)} • $${Number(p.price).toFixed(2)} (Bs. ${formatBs(p.price * settings.bcvRate)})</div>
+      document.getElementById('admin-products-list').innerHTML = list.map((p) => {
+        const photoCount = getRealPhotoCount(p);
+        const isHidden = p.active === false;
+        return `
+          <div class="admin-row ${isHidden ? 'is-hidden' : ''}">
+            <img src="${getProductImages(p)[0]}" alt="" loading="lazy" decoding="async" onerror="handleImgError(this, '${escapeHtml(p.category)}')" />
+            <div>
+              <div style="font-weight:700; font-size:13.5px;">
+                ${escapeHtml(p.name)}
+                <span class="photo-pill">📷 ${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}</span>
+                ${isHidden ? '<span class="hidden-pill">Oculto</span>' : ''}
+              </div>
+              <div style="font-size:11.5px; color:var(--ink-soft); margin-top:2px;">
+                ${escapeHtml(p.category)} • $${Number(p.price).toFixed(2)} (Bs. ${formatBs(p.price * settings.bcvRate)})
+              </div>
+            </div>
+            <div class="qty-controls" title="Subir o bajar stock rápido">
+              <button onclick="adjustStock('${p.id}', -1)">−</button>
+              <span style="min-width:24px; text-align:center; font-weight:700;">${p.stock}</span>
+              <button onclick="adjustStock('${p.id}', 1)">+</button>
+            </div>
+            <div class="admin-row-actions">
+              <button class="icon-btn" onclick="editProduct('${p.id}')">✏️ Editar / Fotos</button>
+              <button class="icon-btn" onclick="toggleProductVisibility('${p.id}')" title="${isHidden ? 'Publicar en la tienda' : 'Bajar/Ocultar de la tienda'}">
+                ${isHidden ? '👁️ Mostrar' : '🙈 Ocultar'}
+              </button>
+              <button class="icon-btn" style="color:var(--danger)" onclick="askDeleteProduct('${p.id}')" title="Borrar definitivamente">🗑️</button>
+            </div>
           </div>
-          <div class="qty-controls">
-            <button onclick="adjustStock('${p.id}', -1)">−</button>
-            <span style="min-width:24px; text-align:center; font-weight:700;">${p.stock}</span>
-            <button onclick="adjustStock('${p.id}', 1)">+</button>
-          </div>
-          <button class="icon-btn" onclick="editProduct('${p.id}')">✏️ Editar</button>
-          <button class="icon-btn" style="color:var(--danger)" onclick="askDeleteProduct('${p.id}')">🗑️</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function adjustStock(id, delta) {
       const p = products.find((x) => x.id === id);
       if (!p) return;
       p.stock = Math.max(0, Number(p.stock || 0) + delta);
-      await saveAllData();
+      await saveSingleProduct(p);
       renderAdminInventory();
-      renderCatalog(false);
+      renderCatalog();
       updateCartUI();
+    }
+
+    async function toggleProductVisibility(id) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      p.active = p.active === false;
+      if (!p.active) delete cart[id];
+      await saveSingleProduct(p);
+      renderCategories();
+      renderAdminInventory();
+      renderCatalog();
+      updateCartUI();
+      showToast(p.active ? 'Producto publicado en tienda' : 'Producto bajado (oculto)');
+    }
+
+    function openNewProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-product-id').value = '';
+      document.getElementById('prod-stock').value = 5;
+      document.getElementById('prod-active').checked = true;
+      document.getElementById('form-mode-title').textContent = '➕ Subir Nuevo Producto';
+      formImages = [];
+      renderFormImages();
+      switchAdminTab('product-form', document.getElementById('tab-btn-form'));
     }
 
     function editProduct(id) {
@@ -2122,76 +2435,183 @@
       document.getElementById('prod-price').value = p.price;
       document.getElementById('prod-stock').value = p.stock;
       document.getElementById('prod-desc').value = p.desc || '';
-      document.getElementById('prod-img-url').value = p.img && p.img.startsWith('http') ? p.img : '';
-      uploadedImgBase64 = p.img && p.img.startsWith('data:') ? p.img : '';
-      switchAdminTab('product-form', document.querySelectorAll('.admin-tab')[1]);
+      document.getElementById('prod-active').checked = p.active !== false;
+      document.getElementById('prod-img-url').value = '';
+      document.getElementById('form-mode-title').textContent = `✏️ Editando: ${p.name}`;
+
+      if (Array.isArray(p.imgs) && p.imgs.length) formImages = [...p.imgs];
+      else if (p.img && p.img.trim()) formImages = [p.img.trim()];
+      else if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) formImages = [...window.BEAUTY_REY_IMAGES[p.id]];
+      else formImages = [];
+
+      renderFormImages();
+      switchAdminTab('product-form', document.getElementById('tab-btn-form'));
     }
 
-    function resetProductForm() {
-      document.getElementById('product-form').reset();
-      document.getElementById('edit-product-id').value = '';
-      uploadedImgBase64 = '';
+    function renderFormImages() {
+      document.getElementById('photo-count-badge').textContent = formImages.length;
+      const grid = document.getElementById('photo-preview-grid');
+      if (!formImages.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; font-size:12.5px; color:var(--ink-muted);">Aún no hay fotos cargadas. Toca <strong>📷 Elegir fotos de galería</strong> para agregar hasta ${MAX_PRODUCT_IMAGES} fotos (colores/tonos).</div>`;
+        return;
+      }
+
+      grid.innerHTML = formImages.map((src, idx) => `
+        <div class="photo-thumb-card ${idx === 0 ? 'is-cover' : ''}">
+          ${idx === 0 ? '<span class="cover-tag">Portada</span>' : ''}
+          <img src="${src}" alt="Foto ${idx + 1}" />
+          <div class="photo-thumb-controls">
+            <button type="button" class="mini-ctrl-btn" onclick="moveFormImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Mover a la izquierda">←</button>
+            <button type="button" class="mini-ctrl-btn" onclick="moveFormImage(${idx}, 1)" ${idx === formImages.length - 1 ? 'disabled' : ''} title="Mover a la derecha">→</button>
+            <button type="button" class="mini-ctrl-btn del" onclick="removeFormImage(${idx})" title="Quitar foto">✕</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function handleImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 460;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          uploadedImgBase64 = canvas.toDataURL('image/webp', 0.74);
-          showToast('Foto optimizada lista para guardar');
+    function moveFormImage(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= formImages.length) return;
+      [formImages[idx], formImages[target]] = [formImages[target], formImages[idx]];
+      renderFormImages();
+    }
+
+    function removeFormImage(idx) {
+      formImages.splice(idx, 1);
+      renderFormImages();
+    }
+
+    function addImageUrlToForm() {
+      const input = document.getElementById('prod-img-url');
+      const url = input.value.trim();
+      if (!url) return;
+      if (formImages.length >= MAX_PRODUCT_IMAGES) {
+        showToast(`Máximo ${MAX_PRODUCT_IMAGES} fotos por producto`);
+        return;
+      }
+      if (!/^https?:\/\/|^\.\//i.test(url)) {
+        showToast('El enlace debe empezar por https:// o ./');
+        return;
+      }
+      formImages.push(url);
+      input.value = '';
+      renderFormImages();
+      showToast('Enlace de foto agregado');
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 540;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            let dataUrl = canvas.toDataURL('image/webp', 0.72);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.76);
+            }
+            resolve(dataUrl);
+          };
+          img.src = e.target.result;
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleMultiImageUpload(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      const slotsLeft = MAX_PRODUCT_IMAGES - formImages.length;
+      if (slotsLeft <= 0) {
+        showToast(`Ya tienes el máximo de ${MAX_PRODUCT_IMAGES} fotos`);
+        return;
+      }
+
+      const toProcess = files.slice(0, slotsLeft);
+      showToast(`Optimizando ${toProcess.length} ${toProcess.length === 1 ? 'foto' : 'fotos'}...`);
+
+      let added = 0;
+      for (const file of toProcess) {
+        try {
+          const compressed = await compressImageFile(file);
+          const projectedBytes = [...formImages, compressed].reduce((sum, s) => sum + s.length, 0);
+          if (projectedBytes > 880000) {
+            showToast('Se alcanzó el límite óptimo de peso para este producto');
+            break;
+          }
+          formImages.push(compressed);
+          added++;
+        } catch (err) {
+          console.warn('Error comprimiendo imagen:', err);
+        }
+      }
+
+      renderFormImages();
+      if (added > 0) showToast(`Listo: ${added} ${added === 1 ? 'foto añadida' : 'fotos añadidas'}. Toca Guardar Producto`);
     }
 
     async function saveProduct(e) {
       e.preventDefault();
-      const id = document.getElementById('edit-product-id').value || ('br-' + Date.now());
-      const imgUrl = document.getElementById('prod-img-url').value.trim();
-      const existing = products.find((x) => x.id === id);
+      const saveBtn = document.getElementById('btn-save-product');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Guardando...';
 
-      const obj = {
-        id,
-        name: document.getElementById('prod-name').value.trim(),
-        category: document.getElementById('prod-cat').value,
-        price: Number(document.getElementById('prod-price').value),
-        stock: Number(document.getElementById('prod-stock').value),
-        desc: document.getElementById('prod-desc').value.trim(),
-        img: uploadedImgBase64 || imgUrl || existing?.img || ''
-      };
+      try {
+        const existingId = document.getElementById('edit-product-id').value;
+        const id = existingId || (`br-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+        const existing = products.find((x) => x.id === id);
+        const minOrder = products.reduce((m, p) => Math.min(m, p.order ?? 1), 1);
 
-      const idx = products.findIndex((x) => x.id === id);
-      if (idx >= 0) products[idx] = obj;
-      else products.unshift(obj);
+        const obj = normalizeProduct({
+          id,
+          name: document.getElementById('prod-name').value.trim(),
+          category: document.getElementById('prod-cat').value,
+          price: Number(document.getElementById('prod-price').value),
+          stock: Number(document.getElementById('prod-stock').value),
+          desc: document.getElementById('prod-desc').value.trim(),
+          imgs: [...formImages],
+          active: document.getElementById('prod-active').checked,
+          order: existing ? existing.order : minOrder - 1
+        });
 
-      await saveAllData();
-      resetProductForm();
-      renderCategories();
-      renderCatalog(false);
-      renderAdminInventory();
-      switchAdminTab('inventory', document.querySelectorAll('.admin-tab')[0]);
-      showToast('Producto guardado');
+        const idx = products.findIndex((x) => x.id === id);
+        if (idx >= 0) products[idx] = obj;
+        else products.unshift(obj);
+
+        sortProductsInPlace();
+        await saveSingleProduct(obj);
+
+        renderCategories();
+        renderCatalog();
+        renderAdminInventory();
+        updateCartUI();
+        switchAdminTab('inventory', document.getElementById('tab-btn-inventory'));
+        showToast('Producto guardado correctamente');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '💾 Guardar Producto';
+      }
     }
 
     function askDeleteProduct(id) {
       const p = products.find((x) => x.id === id);
       if (!p) return;
-      openConfirmModal('¿Eliminar producto?', `Se quitará "${p.name}" del catálogo.`, async () => {
+      openConfirmModal('¿Eliminar producto?', `Se borrará "${p.name}" definitivamente del catálogo.`, async () => {
         products = products.filter((x) => x.id !== id);
         delete cart[id];
-        await saveAllData();
+        await deleteSingleProduct(id);
         renderCategories();
-        renderCatalog(false);
+        renderCatalog();
         renderAdminInventory();
         updateCartUI();
         showToast('Producto eliminado');
@@ -2200,10 +2620,11 @@
 
     function askResetCatalog() {
       openConfirmModal('¿Restaurar catálogo?', 'Se restaurarán los 65 productos base con stock 5.', async () => {
-        products = structuredClone(DEFAULT_PRODUCTS);
-        await saveAllData();
+        products = DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i + 1));
+        persistLocalState();
+        if (isCloudConnected) await pushAllLocalToCloud(true);
         renderCategories();
-        renderCatalog(true);
+        renderCatalog();
         renderAdminInventory();
         updateCartUI();
         showToast('Catálogo restaurado (65 productos)');
@@ -2214,7 +2635,7 @@
       document.getElementById('cfg-whatsapp').value = settings.whatsapp;
       document.getElementById('cfg-pin').value = settings.pin;
       document.getElementById('cfg-bcv').value = settings.bcvRate;
-      const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE);
+      const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE) || localStorage.getItem('beauty_rey_firebase_v3');
       if (savedFb) document.getElementById('cfg-firebase').value = savedFb;
     }
 
@@ -2223,9 +2644,9 @@
       settings.pin = document.getElementById('cfg-pin').value.trim() || DEFAULT_SETTINGS.pin;
       const manualBcv = Number(document.getElementById('cfg-bcv').value);
       if (manualBcv > 0) settings.bcvRate = manualBcv;
-      await saveAllData();
+      await saveSettingsToCloud();
       updateBCVDisplay();
-      renderCatalog(false);
+      renderCatalog();
       updateCartUI();
       showToast('Configuración guardada');
     }
@@ -2233,51 +2654,66 @@
     function copyShareLink(mode) {
       const base = window.location.origin + window.location.pathname;
       const link = mode === 'cliente' ? `${base}?cliente=1` : `${base}?admin=1`;
-      const temp = document.createElement('input');
-      temp.value = link;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      } else {
+        const temp = document.createElement('input');
+        temp.value = link;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
       showToast(mode === 'cliente' ? 'Enlace Solo Clientes copiado' : 'Enlace Admin copiado');
     }
 
-    // ==================== FIREBASE FIRESTORE TIEMPO REAL ====================
+    // ==================== FIREBASE FIRESTORE (1 DOCUMENTO POR PRODUCTO) ====================
     async function initFirebaseIfConfigured() {
       let config = DEFAULT_FIREBASE_CONFIG;
       if (!config) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE);
+          const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE) || localStorage.getItem('beauty_rey_firebase_v3');
           if (raw) config = JSON.parse(raw);
         } catch { config = null; }
       }
       if (!config || !config.apiKey || !config.projectId) return;
 
       try {
-        const [{ initializeApp }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
+        const [{ initializeApp, getApps }, { getFirestore, collection, doc, setDoc, deleteDoc, writeBatch, onSnapshot }] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
         ]);
 
-        const app = initializeApp(config);
+        const app = getApps().length ? getApps()[0] : initializeApp(config);
         const db = getFirestore(app);
-        const storeDoc = doc(db, 'beauty_rey', 'catalog_state_v3');
-        firestoreApi = { setDoc, storeDoc };
+        const productsCol = collection(db, 'beauty_rey_products');
+        const settingsDoc = doc(db, 'beauty_rey_config', 'settings');
+        firestoreApi = { db, doc, setDoc, deleteDoc, writeBatch, productsCol, settingsDoc };
 
-        onSnapshot(storeDoc, (snap) => {
+        onSnapshot(productsCol, async (snap) => {
           isCloudConnected = true;
           updateSyncBadge(true);
+          if (snap.empty) {
+            await pushAllLocalToCloud(true);
+            return;
+          }
+          products = snap.docs.map((d, idx) => normalizeProduct({ id: d.id, ...d.data() }, idx + 1));
+          sortProductsInPlace();
+          persistLocalState();
+          renderCategories();
+          renderCatalog();
+          updateCartUI();
+          if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
+        }, (err) => {
+          console.warn('Error escuchando productos Firestore:', err);
+          updateSyncBadge(false);
+        });
+
+        onSnapshot(settingsDoc, (snap) => {
           if (snap.exists()) {
-            const data = snap.data();
-            if (Array.isArray(data.products) && data.products.length) products = data.products;
-            if (data.settings) settings = { ...settings, ...data.settings, bcvRate: settings.bcvRate };
+            const d = snap.data();
+            settings = { ...settings, whatsapp: d.whatsapp || settings.whatsapp, pin: d.pin || settings.pin };
             persistLocalState();
-            renderCategories();
-            renderCatalog(false);
-            updateCartUI();
-            if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
-          } else {
-            saveAllData();
           }
         });
       } catch (err) {
@@ -2286,18 +2722,63 @@
       }
     }
 
-    async function saveAllData() {
+    async function saveSingleProduct(productObj) {
       persistLocalState();
-      if (isCloudConnected && firestoreApi) {
-        try {
-          await firestoreApi.setDoc(firestoreApi.storeDoc, {
-            products,
-            settings: { whatsapp: settings.whatsapp, pin: settings.pin },
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          showToast('Guardado local (verifica permisos Firestore)');
+      if (!isCloudConnected || !firestoreApi) return;
+      try {
+        const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', productObj.id);
+        await firestoreApi.setDoc(ref, { ...productObj, updatedAt: Date.now() }, { merge: true });
+      } catch (err) {
+        console.warn('Error guardando producto en Firestore:', err);
+        showToast('Guardado local (verifica reglas de Firestore)');
+      }
+    }
+
+    async function deleteSingleProduct(productId) {
+      persistLocalState();
+      if (!isCloudConnected || !firestoreApi) return;
+      try {
+        const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', productId);
+        await firestoreApi.deleteDoc(ref);
+      } catch (err) {
+        showToast('Eliminado local (verifica reglas de Firestore)');
+      }
+    }
+
+    async function saveSettingsToCloud() {
+      persistLocalState();
+      if (!isCloudConnected || !firestoreApi) return;
+      try {
+        await firestoreApi.setDoc(firestoreApi.settingsDoc, {
+          whatsapp: settings.whatsapp,
+          pin: settings.pin,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        showToast('Configuración guardada en modo local');
+      }
+    }
+
+    async function pushAllLocalToCloud(silent = false) {
+      if (!firestoreApi) {
+        showToast('Primero conecta Firebase arriba');
+        return;
+      }
+      try {
+        const chunkSize = 40;
+        for (let i = 0; i < products.length; i += chunkSize) {
+          const batch = firestoreApi.writeBatch(firestoreApi.db);
+          products.slice(i, i + chunkSize).forEach((p) => {
+            const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', p.id);
+            batch.set(ref, { ...p, updatedAt: Date.now() }, { merge: true });
+          });
+          await batch.commit();
         }
+        await saveSettingsToCloud();
+        if (!silent) showToast(`Catálogo sincronizado (${products.length} productos en la nube)`);
+      } catch (err) {
+        console.warn('Error subiendo lote a Firestore:', err);
+        showToast('Error subiendo a Firestore (revisa las reglas)');
       }
     }
 
@@ -2317,6 +2798,7 @@
     function disconnectFirebase() {
       localStorage.removeItem(STORAGE_KEYS.FIREBASE);
       isCloudConnected = false;
+      firestoreApi = null;
       updateSyncBadge(false);
       showToast('Nube desconectada');
     }
@@ -2339,7 +2821,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     function handleImgError(el, cat) {
@@ -2349,7 +2831,7 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
       }[m]));
     }
   </script>
