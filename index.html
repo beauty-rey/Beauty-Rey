@@ -1274,7 +1274,7 @@
           </div>
           <div class="sync-chip" id="sync-status-chip">
             <span>🔵</span>
-            <span>Modo Local (Conecta Firebase en Admin para tiempo real)</span>
+            <span>Conectando con la nube...</span>
           </div>
         </div>
 
@@ -1530,15 +1530,15 @@
         <div style="padding: 16px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft); margin-bottom: 14px;">
           <h4 style="font-family: var(--font-serif); font-size: 22px; margin-bottom: 6px;">Sincronización Real en la Nube (Firebase Firestore)</h4>
           <p style="font-size: 13px; line-height: 1.6; color: var(--ink-soft);">
-            <strong>Importante:</strong> cada producto se guarda en su propio documento en Firestore (<code>beauty_rey_products</code>), así puedes subir hasta 10 fotos por producto directamente desde aquí y que todos tus clientes las vean al instante en cualquier celular.<br><br>
-            Para que <strong>todos los clientes</strong> se conecten solos sin configurar nada, pega tu <code>firebaseConfig</code> una sola vez en <code>DEFAULT_FIREBASE_CONFIG</code> dentro de <code>index.html</code>. También puedes probarlo aquí abajo:
+            Tu proyecto <strong>beauty-rey</strong> ya está integrado en el código. Cada producto se guarda en su propio documento (<code>beauty_rey_products</code>), así puedes subir hasta 10 fotos por producto y todos los clientes las verán al instante.<br><br>
+            Si necesitas forzar la subida de los 65 productos base a Firestore, usa el botón <strong>Subir catálogo local a la nube</strong>.
           </p>
         </div>
-        <label class="field-label">Firebase Config JSON</label>
+        <label class="field-label">Firebase Config JSON (opcional, para cambiar de proyecto sin editar código)</label>
         <textarea class="input-field" id="cfg-firebase" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
         <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn-luxury filled" onclick="saveFirebaseConfig()">☁️ Conectar y Sincronizar</button>
-          <button class="btn-luxury" onclick="pushAllLocalToCloud()">⬆️ Subir catálogo local a la nube</button>
+          <button class="btn-luxury filled" onclick="pushAllLocalToCloud(false)">⬆️ Subir catálogo local a la nube</button>
+          <button class="btn-luxury" onclick="saveFirebaseConfig()">☁️ Aplicar JSON personalizado</button>
           <button class="btn-luxury" onclick="disconnectFirebase()">Desconectar</button>
         </div>
       </div>
@@ -1549,18 +1549,17 @@
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.0 — Ultra Fluida + Multi-Foto + Admin Total)
-       PEGA TU firebaseConfig AQUÍ UNA SOLA VEZ para que TODOS los clientes vean
-       en vivo las fotos, precios y productos que edites desde el Panel Admin:
-       Ejemplo:
-       const DEFAULT_FIREBASE_CONFIG = {
-         apiKey: "AIza...",
-         authDomain: "tu-proyecto.firebaseapp.com",
-         projectId: "tu-proyecto",
-         appId: "1:..."
-       };
+       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.0 — Firebase Conectado + Multi-Foto)
        ========================================================================= */
-    const DEFAULT_FIREBASE_CONFIG = null;
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
+      authDomain: "beauty-rey.firebaseapp.com",
+      projectId: "beauty-rey",
+      storageBucket: "beauty-rey.firebasestorage.app",
+      messagingSenderId: "263932957901",
+      appId: "1:263932957901:web:4cfc64205e35c4e1250584",
+      measurementId: "G-2P2BJXEW41"
+    };
 
     const MAX_PRODUCT_IMAGES = 10;
 
@@ -1691,6 +1690,7 @@
     let searchTimer = null;
     let firestoreApi = null;
     let isCloudConnected = false;
+    let initialCloudSeedAttempted = false;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isClientOnlyMode = urlParams.get('cliente') === '1' || urlParams.get('modo') === 'tienda';
@@ -1796,9 +1796,6 @@
         localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
       } catch (e) {
         console.warn('Memoria local llena:', e);
-        if (!isCloudConnected) {
-          showToast('Memoria local casi llena: conecta Firebase en Admin para guardar fotos ilimitadas');
-        }
       }
     }
 
@@ -2635,7 +2632,7 @@
       document.getElementById('cfg-whatsapp').value = settings.whatsapp;
       document.getElementById('cfg-pin').value = settings.pin;
       document.getElementById('cfg-bcv').value = settings.bcvRate;
-      const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE) || localStorage.getItem('beauty_rey_firebase_v3');
+      const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE);
       if (savedFb) document.getElementById('cfg-firebase').value = savedFb;
     }
 
@@ -2670,13 +2667,18 @@
     // ==================== FIREBASE FIRESTORE (1 DOCUMENTO POR PRODUCTO) ====================
     async function initFirebaseIfConfigured() {
       let config = DEFAULT_FIREBASE_CONFIG;
-      if (!config) {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE) || localStorage.getItem('beauty_rey_firebase_v3');
-          if (raw) config = JSON.parse(raw);
-        } catch { config = null; }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) config = parsed;
+        }
+      } catch {}
+
+      if (!config || !config.apiKey || !config.projectId) {
+        updateSyncBadge(false);
+        return;
       }
-      if (!config || !config.apiKey || !config.projectId) return;
 
       try {
         const [{ initializeApp, getApps }, { getFirestore, collection, doc, setDoc, deleteDoc, writeBatch, onSnapshot }] = await Promise.all([
@@ -2694,7 +2696,10 @@
           isCloudConnected = true;
           updateSyncBadge(true);
           if (snap.empty) {
-            await pushAllLocalToCloud(true);
+            if (!initialCloudSeedAttempted) {
+              initialCloudSeedAttempted = true;
+              await pushAllLocalToCloud(true);
+            }
             return;
           }
           products = snap.docs.map((d, idx) => normalizeProduct({ id: d.id, ...d.data() }, idx + 1));
@@ -2706,6 +2711,7 @@
           if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
         }, (err) => {
           console.warn('Error escuchando productos Firestore:', err);
+          isCloudConnected = false;
           updateSyncBadge(false);
         });
 
@@ -2761,7 +2767,7 @@
 
     async function pushAllLocalToCloud(silent = false) {
       if (!firestoreApi) {
-        showToast('Primero conecta Firebase arriba');
+        showToast('Firebase no está conectado');
         return;
       }
       try {
@@ -2800,14 +2806,14 @@
       isCloudConnected = false;
       firestoreApi = null;
       updateSyncBadge(false);
-      showToast('Nube desconectada');
+      showToast('Nube desconectada en esta sesión');
     }
 
     function updateSyncBadge(online) {
       const chip = document.getElementById('sync-status-chip');
       chip.innerHTML = online
         ? '<span>🟢</span><span>Sincronizado en Tiempo Real (Online)</span>'
-        : '<span>🔵</span><span>Modo Local (Conecta Firebase en Admin para tiempo real)</span>';
+        : '<span>🔵</span><span>Modo Local (Verifica reglas de Firestore en Firebase)</span>';
     }
 
     function registerPWA() {
