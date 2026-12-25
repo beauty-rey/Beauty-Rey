@@ -7,9 +7,9 @@
   <meta name="description" content="Beauty Rey By: Reynalis Carreño — Maquillaje en tendencia, skincare, regalos personalizados, carteras y accesorios con stock real en vivo y tasa BCV." />
   <title>Beauty Rey | By: Reynalis Carreño</title>
 
-  <!-- Conexión PWA y Archivo Opcional de Imágenes -->
+  <!-- Conexión PWA y Archivo de Imágenes Reales (opcional si subes imagenes.js) -->
   <link rel="manifest" href="./manifest.json" />
-  <script src="./imagenes.js" defer></script>
+  <script src="./imagenes.js"></script>
 
   <!-- Google Fonts: Cormorant Garamond, Dancing Script & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,8 +17,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- GSAP 3.12.5 + ScrollTrigger -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <style>
     :root {
@@ -33,8 +33,8 @@
       --ink-muted: #7C8FA6;
       --border-soft: rgba(56, 182, 255, 0.22);
       --border-card: rgba(20, 24, 31, 0.08);
-      --shadow-card: 0 8px 24px rgba(20, 150, 230, 0.07);
-      --shadow-hover: 0 16px 34px rgba(56, 182, 255, 0.16);
+      --shadow-card: 0 10px 26px rgba(20, 150, 230, 0.08);
+      --shadow-hover: 0 18px 38px rgba(56, 182, 255, 0.18);
       --success: #0F9D58;
       --warning: #D97706;
       --danger: #DC2626;
@@ -60,7 +60,7 @@
       min-height: 100vh;
     }
 
-    /* Barra de progreso superior (GPU sin reflow) */
+    /* Barra de progreso superior (GPU scaleX, sin tirones) */
     #scroll-progress {
       position: fixed;
       top: 0; left: 0;
@@ -79,10 +79,10 @@
       inset: 0; width: 100%; height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.82;
+      opacity: 0.85;
     }
 
-    /* Escenario Central Parallax (Corazón Celeste Inclinado optimizado) */
+    /* Escenario Central Parallax (Corazón Celeste Inclinado optimizado para GPU) */
     .ambient-stage {
       position: fixed;
       inset: 0;
@@ -101,14 +101,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      will-change: transform, opacity;
       transform: translate3d(0, 0, 0);
     }
 
     .centerpiece-halo {
       position: absolute;
-      inset: -14%;
+      inset: -16%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 182, 255, 0.22) 0%, rgba(189, 228, 255, 0.12) 44%, rgba(255, 255, 255, 0) 70%);
+      background: radial-gradient(circle, rgba(56, 182, 255, 0.24) 0%, rgba(189, 228, 255, 0.14) 44%, rgba(255, 255, 255, 0) 72%);
     }
 
     .centerpiece-ring {
@@ -116,6 +117,7 @@
       inset: 4%;
       border-radius: 50%;
       border: 1.5px solid rgba(56, 182, 255, 0.22);
+      will-change: transform;
     }
 
     .centerpiece-ring-2 {
@@ -123,6 +125,7 @@
       inset: 14%;
       border-radius: 50%;
       border: 1px dashed rgba(56, 182, 255, 0.28);
+      will-change: transform;
     }
 
     .centerpiece-svg {
@@ -139,9 +142,9 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px clamp(14px, 4vw, 42px);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(56, 182, 255, 0.16);
     }
 
@@ -187,8 +190,8 @@
     .bcv-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 8px rgba(15, 157, 88, 0.55);
-      animation: pulseDot 2.2s infinite;
+      box-shadow: 0 0 8px rgba(15, 157, 88, 0.6);
+      animation: pulseDot 2s infinite;
     }
 
     @keyframes pulseDot {
@@ -212,7 +215,7 @@
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
     }
 
     .icon-btn:hover {
@@ -225,7 +228,7 @@
       background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
       border-color: transparent;
       color: #FFFFFF;
-      box-shadow: 0 6px 16px rgba(56, 182, 255, 0.3);
+      box-shadow: 0 6px 18px rgba(56, 182, 255, 0.34);
     }
 
     .cart-count-badge {
@@ -243,7 +246,7 @@
 
     /* HERO MINIMALISTA */
     .hero-section {
-      min-height: 92svh;
+      min-height: 94svh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -296,7 +299,7 @@
       color: var(--ink-soft);
       max-width: 560px;
       line-height: 1.6;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.84);
       padding: 10px 18px;
       border-radius: 18px;
     }
@@ -318,26 +321,26 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
       border: 1.5px solid rgba(56, 182, 255, 0.45);
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--ink);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
     .btn-luxury.filled {
       background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
       color: #FFFFFF;
       border-color: transparent;
-      box-shadow: 0 10px 24px rgba(56, 182, 255, 0.3);
+      box-shadow: 0 12px 26px rgba(56, 182, 255, 0.34);
     }
 
     .btn-luxury:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(56, 182, 255, 0.25);
+      box-shadow: 0 14px 30px rgba(56, 182, 255, 0.28);
     }
 
     .scroll-cue {
@@ -368,18 +371,19 @@
       padding: 6vh 20px 10vh;
       display: flex;
       flex-direction: column;
-      gap: 10vh;
+      gap: 12vh;
     }
 
     .story-block { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
     .story-block.reverse .story-card { grid-column: 2; }
 
     .story-card {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.93);
       border: 1px solid var(--border-soft);
       border-radius: 26px;
       padding: clamp(24px, 4vw, 38px);
-      box-shadow: 0 16px 40px rgba(56, 182, 255, 0.09);
+      box-shadow: 0 18px 44px rgba(56, 182, 255, 0.10);
+      will-change: transform, opacity;
     }
 
     .story-num {
@@ -403,7 +407,7 @@
     .story-metric strong { display: block; font-family: var(--font-serif); font-size: 28px; color: var(--sky-deep); }
     .story-metric span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); font-weight: 600; }
 
-    /* MARQUEE CINÉTICO (GPU CSS puro: 0 lag en scroll) */
+    /* MARQUEE CINÉTICO CON SCROLLTRIGGER */
     .marquee-wrap {
       padding: 20px 0;
       border-top: 1px solid rgba(56, 182, 255, 0.18);
@@ -418,19 +422,14 @@
       font-size: clamp(1.2rem, 2.6vw, 1.85rem);
       letter-spacing: 0.14em; text-transform: uppercase;
       color: var(--ink);
-      animation: marqueeSlide 26s linear infinite;
-    }
-
-    @keyframes marqueeSlide {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
+      will-change: transform;
     }
 
     .marquee-track span.dot { color: var(--sky-primary); }
 
     /* COLECCIONES NUMERADAS */
     .collections-section {
-      padding: 64px clamp(16px, 4vw, 48px) 44px;
+      padding: 68px clamp(16px, 4vw, 48px) 44px;
       max-width: 1340px;
       margin: 0 auto;
     }
@@ -460,17 +459,17 @@
       overflow: hidden;
       cursor: pointer;
       border: 1px solid var(--border-soft);
-      background: #FFFFFF;
+      background: #E8F5FF;
       box-shadow: var(--shadow-card);
     }
 
     .collection-tile img {
       width: 100%; height: 100%;
       object-fit: cover;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .collection-tile:hover img { transform: scale(1.06); }
+    .collection-tile:hover img { transform: scale(1.08); }
 
     .collection-overlay {
       position: absolute; inset: 0; padding: 18px;
@@ -478,7 +477,7 @@
       background: linear-gradient(180deg, rgba(20, 24, 31, 0.08) 0%, rgba(20, 24, 31, 0.72) 100%);
     }
 
-    .collection-num { font-family: var(--font-serif); font-size: 28px; color: #FFFFFF; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+    .collection-num { font-family: var(--font-serif); font-size: 28px; color: #FFFFFF; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,0.35); }
     .collection-name { font-family: var(--font-serif); font-size: 24px; color: #FFFFFF; margin-bottom: 2px; }
     .collection-sub { font-size: 12px; color: #E2F3FF; }
 
@@ -527,6 +526,7 @@
     .cat-pill.active, .cat-pill:hover {
       background: var(--sky-primary); color: #FFFFFF;
       border-color: var(--sky-primary);
+      box-shadow: 0 5px 12px rgba(56, 182, 255, 0.25);
     }
 
     .sync-banner {
@@ -541,7 +541,7 @@
       font-size: 12px; color: var(--ink-soft); font-weight: 500;
     }
 
-    /* GRID DE PRODUCTOS (Optimizado con contain) */
+    /* GRID DE PRODUCTOS (Optimizado sin blur pesado ni saturación GPU) */
     .products-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -557,14 +557,7 @@
       display: flex; flex-direction: column;
       box-shadow: var(--shadow-card);
       contain: layout style;
-      opacity: 0;
-      transform: translate3d(0, 18px, 0);
-      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
-    }
-
-    .product-card.in-view {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .product-card:hover {
@@ -572,9 +565,9 @@
       box-shadow: var(--shadow-hover);
     }
 
-    .product-card.out-of-stock { opacity: 0.66; }
+    .product-card.out-of-stock { opacity: 0.64; }
 
-    /* Carrusel Swipe Horizontal 1:1 estilo Instagram */
+    /* Carrusel Swipe Horizontal 1:1 para hasta 10 colores/fotos */
     .product-img-wrap {
       position: relative;
       aspect-ratio: 1 / 1;
@@ -617,7 +610,10 @@
       padding: 6px;
       user-select: none;
       -webkit-user-drag: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .product-card:hover .gallery-slide img { transform: scale(1.03); }
 
     .product-badges {
       position: absolute; top: 10px; left: 10px; right: 10px;
@@ -629,7 +625,7 @@
     .badge-cat {
       padding: 4px 10px; border-radius: 999px;
       font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid rgba(56, 182, 255, 0.28);
       color: var(--ink);
     }
@@ -1108,7 +1104,7 @@
   <!-- Navbar Superior -->
   <header class="navbar">
     <a href="#inicio" class="brand-lockup">
-      <img class="brand-logo-img" id="navbar-logo" alt="Beauty Rey Logo" />
+      <img class="brand-logo-img" id="navbar-logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23FFFFFF' stroke='%23BDE4FF' stroke-width='4'/%3E%3Cg transform='rotate(-14 60 60)'%3E%3Cpath d='M60 92 C58 92 56 91 54 89 C38 75 24 62 24 44 C24 31 34 22 46 22 C53 22 58 26 60 32 C62 26 67 22 74 22 C86 22 96 31 96 44 C96 62 82 75 66 89 C64 91 62 92 60 92 Z' fill='%23E8F5FF' stroke='%2338B6FF' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E" alt="Beauty Rey Logo" />
       <div class="brand-text">
         <span class="brand-title">Beauty <span>Rey</span></span>
         <span class="brand-sub">By: Reynalis Carreño</span>
@@ -1191,7 +1187,7 @@
 
     <!-- 3. MARQUEE CINÉTICO -->
     <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee-track">
+      <div class="marquee-track" id="marquee-track">
         <span>Beauty Rey</span><span class="dot">♡</span>
         <span>Maquillaje</span><span class="dot">♡</span>
         <span>Skincare</span><span class="dot">♡</span>
@@ -1201,9 +1197,6 @@
         <span>Beauty Rey</span><span class="dot">♡</span>
         <span>Maquillaje</span><span class="dot">♡</span>
         <span>Skincare</span><span class="dot">♡</span>
-        <span>Regalos Personalizados</span><span class="dot">♡</span>
-        <span>Beauty Rey Bag</span><span class="dot">♡</span>
-        <span>Stock Real en Vivo</span><span class="dot">♡</span>
       </div>
     </div>
 
@@ -1219,7 +1212,7 @@
 
       <div class="collections-grid">
         <div class="collection-tile col-anim" onclick="filterByCollection('Maquillaje')">
-          <img id="col-img-maq" alt="Maquillaje" loading="lazy" decoding="async" />
+          <img id="col-img-maq" src="https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80" alt="Maquillaje" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">01</span>
             <div>
@@ -1230,7 +1223,7 @@
         </div>
 
         <div class="collection-tile col-anim" onclick="filterByCollection('Skincare')">
-          <img id="col-img-skin" alt="Skincare" loading="lazy" decoding="async" />
+          <img id="col-img-skin" src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=700&q=80" alt="Skincare" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">02</span>
             <div>
@@ -1241,7 +1234,7 @@
         </div>
 
         <div class="collection-tile col-anim" onclick="filterByCollection('Regalos')">
-          <img id="col-img-reg" alt="Regalos" loading="lazy" decoding="async" />
+          <img id="col-img-reg" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80" alt="Regalos" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">03</span>
             <div>
@@ -1252,7 +1245,7 @@
         </div>
 
         <div class="collection-tile col-anim" onclick="filterByCollection('Carteras y Accesorios')">
-          <img id="col-img-acc" alt="Carteras y Accesorios" loading="lazy" decoding="async" />
+          <img id="col-img-acc" src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80" alt="Carteras y Accesorios" loading="lazy" decoding="async" />
           <div class="collection-overlay">
             <span class="collection-num">04</span>
             <div>
@@ -1549,7 +1542,7 @@
 
   <script>
     /* =========================================================================
-       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.0 — Firebase Conectado + Multi-Foto)
+       CONFIGURACIÓN CENTRAL BEAUTY REY (v4.1 — Parallax GSAP Fluido + Firebase)
        ========================================================================= */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
@@ -1557,8 +1550,8 @@
       projectId: "beauty-rey",
       storageBucket: "beauty-rey.firebasestorage.app",
       messagingSenderId: "263932957901",
-      appId: "1:263932957901:web:4cfc64205e35c4e1250584",
-      measurementId: "G-2P2BJXEW41"
+      appId: "1:263932957901:web:7445934f9f85fac4250584",
+      measurementId: "G-8X1JTQ8E0S"
     };
 
     const MAX_PRODUCT_IMAGES = 10;
@@ -1570,15 +1563,6 @@
       FIREBASE: 'beauty_rey_firebase_v4'
     };
 
-    const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23FFFFFF' stroke='%23BDE4FF' stroke-width='4'/%3E%3Cg transform='rotate(-14 60 60)'%3E%3Cpath d='M60 92 C58 92 56 91 54 89 C38 75 24 62 24 44 C24 31 34 22 46 22 C53 22 58 26 60 32 C62 26 67 22 74 22 C86 22 96 31 96 44 C96 62 82 75 66 89 C64 91 62 92 60 92 Z' fill='%23E8F5FF' stroke='%2338B6FF' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E";
-
-    const FALLBACK_COL_IMAGES = {
-      maq: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80",
-      skin: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=700&q=80",
-      reg: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80",
-      acc: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80"
-    };
-
     function getCategoryFallbackSvg(category) {
       const icons = {
         "Maquillaje": "💄",
@@ -1588,9 +1572,9 @@
         "Cabello": "✨"
       };
       const icon = icons[category] || "🩵";
-      return `data:image/svg+xml,${encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F4FAFF"/><circle cx="200" cy="175" r="78" fill="#E8F5FF" stroke="#BDE4FF" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-size="64">${icon}</text><text x="200" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#1496E6">Beauty ♡ Rey</text><text x="200" y="326" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7C8FA6">${category || 'Catálogo'}</text></svg>`
-      )}`;
+      return "data:image/svg+xml," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F4FAFF"/><circle cx="200" cy="175" r="78" fill="#E8F5FF" stroke="#BDE4FF" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-size="64">' + icon + '</text><text x="200" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#1496E6">Beauty ♡ Rey</text><text x="200" y="326" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7C8FA6">' + (category || 'Catálogo') + '</text></svg>'
+      );
     }
 
     // Catálogo completo de los 65 productos reales (stock inicial: 5 unidades editables)
@@ -1679,14 +1663,13 @@
     };
 
     let products = [];
-    let settings = { ...DEFAULT_SETTINGS };
+    let settings = Object.assign({}, DEFAULT_SETTINGS);
     let cart = {};
     let activeCategory = 'Todos';
     let galleryIndex = {};
     let formImages = [];
     let lightboxImages = [];
     let lightboxIdx = 0;
-    let cardObserver = null;
     let searchTimer = null;
     let firestoreApi = null;
     let isCloudConnected = false;
@@ -1696,13 +1679,10 @@
     const isClientOnlyMode = urlParams.get('cliente') === '1' || urlParams.get('modo') === 'tienda';
     const isDirectAdminMode = urlParams.get('admin') === '1';
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('navbar-logo').src = window.BEAUTY_REY_LOGO || FALLBACK_LOGO_SVG;
-      const colImgs = window.BEAUTY_REY_COL_IMAGES || FALLBACK_COL_IMAGES;
-      document.getElementById('col-img-maq').src = colImgs.maq || FALLBACK_COL_IMAGES.maq;
-      document.getElementById('col-img-skin').src = colImgs.skin || FALLBACK_COL_IMAGES.skin;
-      document.getElementById('col-img-reg').src = colImgs.reg || FALLBACK_COL_IMAGES.reg;
-      document.getElementById('col-img-acc').src = colImgs.acc || FALLBACK_COL_IMAGES.acc;
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.BEAUTY_REY_LOGO) {
+        document.getElementById('navbar-logo').src = window.BEAUTY_REY_LOGO;
+      }
 
       loadLocalState();
       if (isClientOnlyMode) {
@@ -1711,24 +1691,28 @@
 
       setupLightboxSwipe();
       renderCategories();
-      renderCatalog();
+      renderCatalog(false);
       updateCartUI();
       initSparkles();
       initGSAPAnimations();
       registerPWA();
 
-      await fetchBCVRate(false);
-      await initFirebaseIfConfigured();
+      fetchBCVRate(false);
+      initFirebaseIfConfigured();
 
       if (isDirectAdminMode && !isClientOnlyMode) {
         setTimeout(() => openPinModal(), 450);
       }
     });
 
-    function normalizeProduct(p, fallbackOrder = 999) {
-      const imgs = Array.isArray(p.imgs) && p.imgs.length
-        ? p.imgs.filter(Boolean)
-        : (p.img && p.img.trim() ? [p.img.trim()] : []);
+    function normalizeProduct(p, fallbackOrder) {
+      if (typeof fallbackOrder !== 'number') fallbackOrder = 999;
+      let imgs = [];
+      if (Array.isArray(p.imgs) && p.imgs.length) {
+        imgs = p.imgs.filter(Boolean);
+      } else if (p.img && String(p.img).trim()) {
+        imgs = [String(p.img).trim()];
+      }
       return {
         id: p.id,
         name: p.name || 'Sin nombre',
@@ -1736,7 +1720,7 @@
         price: Number(p.price || 0),
         stock: Math.max(0, Number(p.stock || 0)),
         desc: p.desc || '',
-        imgs,
+        imgs: imgs,
         img: imgs[0] || '',
         active: p.active !== false,
         order: typeof p.order === 'number' ? p.order : fallbackOrder
@@ -1745,7 +1729,7 @@
 
     function getProductImages(p) {
       if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs;
-      if (p.img && p.img.trim()) return [p.img.trim()];
+      if (p.img && String(p.img).trim()) return [String(p.img).trim()];
       if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id]) && window.BEAUTY_REY_IMAGES[p.id].length) {
         return window.BEAUTY_REY_IMAGES[p.id];
       }
@@ -1754,7 +1738,7 @@
 
     function getRealPhotoCount(p) {
       if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs.length;
-      if (p.img && p.img.trim()) return 1;
+      if (p.img && String(p.img).trim()) return 1;
       if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) return window.BEAUTY_REY_IMAGES[p.id].length;
       return 0;
     }
@@ -1766,27 +1750,31 @@
         products = Array.isArray(parsed) && parsed.length
           ? parsed.map((p, i) => normalizeProduct(p, i + 1))
           : DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i + 1));
-      } catch {
+      } catch (e) {
         products = DEFAULT_PRODUCTS.map((p, i) => normalizeProduct(p, i + 1));
       }
       sortProductsInPlace();
 
       try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || localStorage.getItem('beauty_rey_settings_v3') || 'null');
-        settings = { ...DEFAULT_SETTINGS, ...(s || {}) };
-      } catch {
-        settings = { ...DEFAULT_SETTINGS };
+        settings = Object.assign({}, DEFAULT_SETTINGS, s || {});
+      } catch (e) {
+        settings = Object.assign({}, DEFAULT_SETTINGS);
       }
 
       try {
         cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || {};
-      } catch {
+      } catch (e) {
         cart = {};
       }
     }
 
     function sortProductsInPlace() {
-      products.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+      products.sort((a, b) => {
+        const oa = typeof a.order === 'number' ? a.order : 999;
+        const ob = typeof b.order === 'number' ? b.order : 999;
+        return oa - ob;
+      });
     }
 
     function persistLocalState() {
@@ -1800,7 +1788,7 @@
     }
 
     // ==================== TASA BCV EN VIVO ====================
-    async function fetchBCVRate(showNotification = false) {
+    async function fetchBCVRate(showNotification) {
       const endpoints = [
         async () => {
           const r = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { cache: 'no-store' });
@@ -1810,21 +1798,21 @@
         async () => {
           const r = await fetch('https://pydolarve.org/api/v1/dollar?page=bcv', { cache: 'no-store' });
           const d = await r.json();
-          return Number(d?.monitors?.usd?.price);
+          return Number(d && d.monitors && d.monitors.usd ? d.monitors.usd.price : 0);
         }
       ];
 
-      for (const fn of endpoints) {
+      for (let i = 0; i < endpoints.length; i++) {
         try {
-          const val = await fn();
+          const val = await endpoints[i]();
           if (val && !isNaN(val) && val > 1) {
             settings.bcvRate = Number(val.toFixed(2));
             settings.bcvUpdatedAt = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
             persistLocalState();
             updateBCVDisplay();
-            renderCatalog();
+            renderCatalog(false);
             updateCartUI();
-            if (showNotification) showToast(`Tasa BCV actualizada: Bs. ${formatBs(settings.bcvRate)}`);
+            if (showNotification) showToast('Tasa BCV actualizada: Bs. ' + formatBs(settings.bcvRate));
             return;
           }
         } catch (e) {}
@@ -1834,92 +1822,121 @@
     }
 
     function updateBCVDisplay() {
-      const txt = `Bs. ${formatBs(settings.bcvRate)}`;
+      const txt = 'Bs. ' + formatBs(settings.bcvRate);
       document.getElementById('bcv-rate-nav').textContent = txt;
-      document.getElementById('bcv-rate-inline').textContent = `${txt} / $`;
-      document.getElementById('cart-bcv-rate').textContent = `${txt} / $`;
+      document.getElementById('bcv-rate-inline').textContent = txt + ' / $';
+      document.getElementById('cart-bcv-rate').textContent = txt + ' / $';
     }
 
     function formatBs(num) {
       return Number(num || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // ==================== ANIMACIONES FLUIDAS (GSAP + OBSERVER LIVIANO) ====================
+    // ==================== GSAP + SCROLLTRIGGER + PARALLAX OPTIMIZADO ====================
     function initGSAPAnimations() {
       if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-      gsap.registerPlugin(ScrollTrigger);
-      ScrollTrigger.config({ ignoreMobileResize: true });
+      try {
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
 
-      gsap.to('#scroll-progress', {
-        scaleX: 1, ease: 'none',
-        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.15 }
-      });
-
-      gsap.from('.hero-anim', {
-        y: 26, opacity: 0, duration: 0.85, stagger: 0.1, ease: 'power3.out', force3D: true
-      });
-
-      const centerpieceTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#inicio', start: 'top top', endTrigger: '#colecciones', end: 'top center', scrub: 0.8
-        }
-      });
-
-      centerpieceTl
-        .to('#hero-centerpiece', { scale: 1.25, y: -20, rotation: 8, opacity: 0.88, ease: 'none', force3D: true }, 0)
-        .to('#ring-outer', { rotation: 50, ease: 'none', force3D: true }, 0)
-        .to('#ring-inner', { rotation: -65, ease: 'none', force3D: true }, 0)
-        .to('#hero-centerpiece', { scale: 1.48, opacity: 0.08, y: -64, ease: 'none', force3D: true }, 0.72);
-
-      gsap.utils.toArray('.story-reveal-left').forEach((el) => {
-        gsap.from(el, {
-          x: -28, y: 20, opacity: 0, duration: 0.7, ease: 'power2.out', force3D: true,
-          scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+        gsap.to('#scroll-progress', {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.15 }
         });
-      });
 
-      gsap.utils.toArray('.story-reveal-right').forEach((el) => {
-        gsap.from(el, {
-          x: 28, y: 20, opacity: 0, duration: 0.7, ease: 'power2.out', force3D: true,
-          scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+        gsap.from('.hero-anim', {
+          y: 28, opacity: 0, duration: 0.9, stagger: 0.11, ease: 'power3.out', force3D: true
         });
-      });
 
-      gsap.from('.col-anim', {
-        y: 30, opacity: 0, stagger: 0.08, duration: 0.65, ease: 'power2.out', force3D: true,
-        scrollTrigger: { trigger: '.collections-grid', start: 'top 86%', once: true }
-      });
-    }
-
-    function observeProductCards() {
-      const cards = document.querySelectorAll('.product-card');
-      if (!('IntersectionObserver' in window)) {
-        cards.forEach((c) => c.classList.add('in-view'));
-        return;
-      }
-      if (cardObserver) cardObserver.disconnect();
-      cardObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            cardObserver.unobserve(entry.target);
+        const centerpieceTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#inicio', start: 'top top', endTrigger: '#colecciones', end: 'top center', scrub: 0.9
           }
-        }
-      }, { rootMargin: '60px 0px' });
+        });
 
-      cards.forEach((card) => cardObserver.observe(card));
+        centerpieceTl
+          .to('#hero-centerpiece', { scale: 1.28, y: -24, rotation: 10, opacity: 0.9, ease: 'none', force3D: true }, 0)
+          .to('#ring-outer', { rotation: 60, scale: 1.12, ease: 'none', force3D: true }, 0)
+          .to('#ring-inner', { rotation: -80, scale: 0.9, ease: 'none', force3D: true }, 0)
+          .to('#hero-centerpiece', { scale: 1.55, opacity: 0.1, y: -76, ease: 'none', force3D: true }, 0.72);
+
+        gsap.utils.toArray('.story-reveal-left').forEach((el) => {
+          gsap.from(el, {
+            x: -42, y: 32, scale: 0.94, opacity: 0, duration: 0.85, ease: 'power3.out', force3D: true,
+            scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.7 }
+          });
+        });
+
+        gsap.utils.toArray('.story-reveal-right').forEach((el) => {
+          gsap.from(el, {
+            x: 42, y: 32, scale: 0.94, opacity: 0, duration: 0.85, ease: 'power3.out', force3D: true,
+            scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.7 }
+          });
+        });
+
+        gsap.to('#marquee-track', {
+          xPercent: -28, ease: 'none', force3D: true,
+          scrollTrigger: { trigger: '.marquee-wrap', start: 'top bottom', end: 'bottom top', scrub: 0.75 }
+        });
+
+        gsap.from('.col-anim', {
+          y: 44, scale: 0.91, opacity: 0, stagger: 0.09, duration: 0.75, ease: 'power3.out', force3D: true,
+          scrollTrigger: { trigger: '.collections-grid', start: 'top 86%', toggleActions: 'play none none reverse' }
+        });
+
+        animateProductCardsOnScroll();
+      } catch (e) {
+        console.warn('Error iniciando GSAP:', e);
+      }
     }
 
-    // ==================== PARTÍCULAS CELESTES (30 FPS + AUTO-PAUSA) ====================
+    function animateProductCardsOnScroll() {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      try {
+        const cards = gsap.utils.toArray('.product-card');
+        if (!cards.length) return;
+
+        ScrollTrigger.getAll().forEach((st) => {
+          if (st.vars && st.vars.id === 'product-batch') st.kill();
+        });
+
+        gsap.set(cards, { opacity: 0, y: 32, scale: 0.92, force3D: true });
+        ScrollTrigger.batch(cards, {
+          id: 'product-batch',
+          start: 'top 93%',
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.58,
+              stagger: 0.045,
+              ease: 'power3.out',
+              force3D: true,
+              overwrite: true,
+              clearProps: 'transform'
+            });
+          },
+          once: true
+        });
+        ScrollTrigger.refresh();
+      } catch (e) {
+        console.warn('Error animando productos:', e);
+      }
+    }
+
+    // ==================== PARTÍCULAS CELESTES (30 FPS + AUTO-PAUSA EN CATÁLOGO) ====================
     function initSparkles() {
       const canvas = document.getElementById('sparkles-canvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       let w, h, lastTime = 0;
-      const dots = Array.from({ length: 22 }, () => ({
+      const dots = Array.from({ length: 24 }, () => ({
         x: Math.random(), y: Math.random(),
-        r: Math.random() * 2.1 + 0.8,
-        vy: Math.random() * 0.00038 + 0.00012,
-        alpha: Math.random() * 0.42 + 0.16
+        r: Math.random() * 2.2 + 0.8,
+        vy: Math.random() * 0.00036 + 0.00012,
+        alpha: Math.random() * 0.44 + 0.18
       }));
 
       function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
@@ -1929,17 +1946,18 @@
       function draw(ts) {
         requestAnimationFrame(draw);
         if (document.hidden || ts - lastTime < 33) return;
-        const catalogTop = document.getElementById('catalogo')?.getBoundingClientRect().top ?? 999;
-        if (catalogTop < 0) return;
+        const catalogEl = document.getElementById('catalogo');
+        if (catalogEl && catalogEl.getBoundingClientRect().top < -40) return;
         lastTime = ts;
 
         ctx.clearRect(0, 0, w, h);
-        for (const d of dots) {
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
           d.y -= d.vy;
           if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
           ctx.beginPath();
           ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(56, 182, 255, ${d.alpha})`;
+          ctx.fillStyle = 'rgba(56, 182, 255, ' + d.alpha + ')';
           ctx.fill();
         }
       }
@@ -1949,18 +1967,18 @@
     // ==================== CATÁLOGO, SWIPE HORIZONTAL Y LIGHTBOX ====================
     function renderCategories() {
       const visible = products.filter((p) => p.active !== false);
-      const cats = ['Todos', ...new Set(visible.map((p) => p.category))];
-      if (!cats.includes(activeCategory)) activeCategory = 'Todos';
+      const cats = ['Todos'].concat(Array.from(new Set(visible.map((p) => p.category))));
+      if (cats.indexOf(activeCategory) === -1) activeCategory = 'Todos';
       const container = document.getElementById('category-pills');
-      container.innerHTML = cats.map((cat) => `
-        <button class="cat-pill ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
-      `).join('');
+      container.innerHTML = cats.map((cat) => (
+        '<button class="cat-pill ' + (cat === activeCategory ? 'active' : '') + '" onclick="setCategory(\'' + escapeHtml(cat) + '\')">' + escapeHtml(cat) + '</button>'
+      )).join('');
     }
 
     function setCategory(cat) {
       activeCategory = cat;
       renderCategories();
-      renderCatalog();
+      renderCatalog(true);
     }
 
     function filterByCollection(cat) {
@@ -1970,7 +1988,7 @@
 
     function debouncedCatalogSearch() {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => renderCatalog(), 140);
+      searchTimer = setTimeout(() => renderCatalog(false), 130);
     }
 
     function toggleDesc(btn) {
@@ -1988,18 +2006,18 @@
     }
 
     function syncGalleryIndicators(pid, idx) {
-      const dots = document.querySelectorAll(`[data-dots="${pid}"] .gallery-dot`);
+      const dots = document.querySelectorAll('[data-dots="' + pid + '"] .gallery-dot');
       dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-      const counter = document.getElementById(`counter-${pid}`);
+      const counter = document.getElementById('counter-' + pid);
       if (counter) {
         const total = counter.dataset.total || dots.length;
-        counter.textContent = `${idx + 1} / ${total}`;
+        counter.textContent = (idx + 1) + ' / ' + total;
       }
     }
 
     function stepGallery(event, pid, delta) {
       event.stopPropagation();
-      const track = document.getElementById(`track-${pid}`);
+      const track = document.getElementById('track-' + pid);
       if (!track) return;
       const total = track.children.length;
       const cur = Math.round(track.scrollLeft / (track.clientWidth || 1));
@@ -2009,14 +2027,15 @@
 
     function scrollGalleryTo(event, pid, index) {
       if (event) event.stopPropagation();
-      const track = document.getElementById(`track-${pid}`);
+      const track = document.getElementById('track-' + pid);
       if (!track) return;
       galleryIndex[pid] = index;
       track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
       syncGalleryIndicators(pid, index);
     }
 
-    function openLightbox(pid, slideIndex = 0) {
+    function openLightbox(pid, slideIndex) {
+      if (typeof slideIndex !== 'number') slideIndex = 0;
       const prod = products.find((p) => p.id === pid);
       if (!prod) return;
       lightboxImages = getProductImages(prod);
@@ -2032,7 +2051,7 @@
       document.getElementById('lb-next').classList.toggle('hidden', !hasMany);
       const counter = document.getElementById('lb-counter');
       counter.classList.toggle('hidden', !hasMany);
-      counter.textContent = `${lightboxIdx + 1} / ${lightboxImages.length}`;
+      counter.textContent = (lightboxIdx + 1) + ' / ' + lightboxImages.length;
     }
 
     function stepLightbox(delta) {
@@ -2056,9 +2075,10 @@
       }, { passive: true });
     }
 
-    function renderCatalog() {
+    function renderCatalog(reAnimate) {
       const visibleProducts = products.filter((p) => p.active !== false);
-      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const searchEl = document.getElementById('search-input');
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
       const filtered = visibleProducts.filter((p) => {
         const matchCat = activeCategory === 'Todos' || p.category === activeCategory;
         const matchText = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
@@ -2068,11 +2088,11 @@
       const totalUnits = visibleProducts.reduce((sum, p) => sum + Math.max(0, Number(p.stock || 0)), 0);
       document.getElementById('metric-products').textContent = visibleProducts.length;
       document.getElementById('metric-units').textContent = totalUnits;
-      document.getElementById('catalog-count-label').textContent = `Mostrando ${filtered.length} de ${visibleProducts.length} productos`;
+      document.getElementById('catalog-count-label').textContent = 'Mostrando ' + filtered.length + ' de ' + visibleProducts.length + ' productos';
 
       const grid = document.getElementById('products-grid');
       if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 18px; color:var(--ink-soft);">No encontramos productos con esa búsqueda.</div>`;
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:48px 18px; color:var(--ink-soft);">No encontramos productos con esa búsqueda.</div>';
         return;
       }
 
@@ -2081,7 +2101,7 @@
         const inCart = Number(cart[p.id] || 0);
         const bsPrice = Number(p.price) * Number(settings.bcvRate);
         const stockClass = stock === 0 ? 'zero' : stock <= 2 ? 'low' : 'ok';
-        const stockText = stock === 0 ? 'Agotado' : `Disp: ${stock}`;
+        const stockText = stock === 0 ? 'Agotado' : 'Disp: ' + stock;
         const canAdd = stock > 0 && inCart < stock;
         const imgs = getProductImages(p);
         const hasMany = imgs.length > 1;
@@ -2134,14 +2154,16 @@
               </div>
 
               <button class="add-btn" ${canAdd ? '' : 'disabled'} onclick="addToCart('${p.id}')">
-                ${stock === 0 ? 'Agotado' : inCart >= stock ? `Máximo (${inCart})` : inCart > 0 ? `+ Otro (${inCart} en carrito)` : '+ Agregar al Carrito'}
+                ${stock === 0 ? 'Agotado' : inCart >= stock ? 'Máximo (' + inCart + ')' : inCart > 0 ? '+ Otro (' + inCart + ' en carrito)' : '+ Agregar al Carrito'}
               </button>
             </div>
           </article>
         `;
       }).join('');
 
-      observeProductCards();
+      if (reAnimate) {
+        animateProductCardsOnScroll();
+      }
     }
 
     // ==================== CARRITO Y WHATSAPP ====================
@@ -2150,14 +2172,14 @@
       if (!prod || prod.stock <= 0 || prod.active === false) return;
       const current = Number(cart[productId] || 0);
       if (current >= prod.stock) {
-        showToast(`Solo quedan ${prod.stock} unidades disponibles`);
+        showToast('Solo quedan ' + prod.stock + ' unidades disponibles');
         return;
       }
       cart[productId] = current + 1;
       persistLocalState();
-      renderCatalog();
+      renderCatalog(false);
       updateCartUI();
-      showToast(`Añadido: ${prod.name}`);
+      showToast('Añadido: ' + prod.name);
     }
 
     function changeCartQty(productId, delta) {
@@ -2165,10 +2187,10 @@
       if (!prod) return;
       const next = Number(cart[productId] || 0) + delta;
       if (next <= 0) delete cart[productId];
-      else if (next > prod.stock) { showToast(`Stock máximo: ${prod.stock}`); return; }
+      else if (next > prod.stock) { showToast('Stock máximo: ' + prod.stock); return; }
       else cart[productId] = next;
       persistLocalState();
-      renderCatalog();
+      renderCatalog(false);
       updateCartUI();
     }
 
@@ -2181,12 +2203,7 @@
       const container = document.getElementById('cart-items-container');
 
       if (!entries.length) {
-        container.innerHTML = `
-          <div style="text-align:center; padding:56px 18px; color:var(--ink-soft);">
-            <div style="font-size:38px; margin-bottom:10px;">🛍️</div>
-            <p>Tu carrito está vacío.<br>Agrega tus favoritos de Beauty Rey.</p>
-          </div>
-        `;
+        container.innerHTML = '<div style="text-align:center; padding:56px 18px; color:var(--ink-soft);"><div style="font-size:38px; margin-bottom:10px;">🛍️</div><p>Tu carrito está vacío.<br>Agrega tus favoritos de Beauty Rey.</p></div>';
       } else {
         container.innerHTML = entries.map(({ prod, qty }) => {
           const validQty = Math.min(qty, prod.stock);
@@ -2213,9 +2230,9 @@
 
       const totalBs = totalUsd * Number(settings.bcvRate);
       document.getElementById('cart-badge').textContent = totalQty;
-      document.getElementById('cart-total-usd').textContent = `$${totalUsd.toFixed(2)}`;
-      document.getElementById('cart-total-bs').textContent = `Bs. ${formatBs(totalBs)}`;
-      document.getElementById('floating-cart-summary').textContent = `🛍️ ${totalQty} ${totalQty === 1 ? 'producto' : 'productos'} • $${totalUsd.toFixed(2)}`;
+      document.getElementById('cart-total-usd').textContent = '$' + totalUsd.toFixed(2);
+      document.getElementById('cart-total-bs').textContent = 'Bs. ' + formatBs(totalBs);
+      document.getElementById('floating-cart-summary').textContent = '🛍️ ' + totalQty + ' ' + (totalQty === 1 ? 'producto' : 'productos') + ' • $' + totalUsd.toFixed(2);
       document.getElementById('floating-cart-bar').classList.toggle('visible', totalQty > 0);
     }
 
@@ -2238,9 +2255,9 @@
 
       const lines = [
         '🩵 *NUEVO PEDIDO — BEAUTY REY* 🩵',
-        `👤 *Cliente:* ${name}`,
-        `📦 *Entrega:* ${delivery}`,
-        note ? `📝 *Nota:* ${note}` : null,
+        '👤 *Cliente:* ' + name,
+        '📦 *Entrega:* ' + delivery,
+        note ? '📝 *Nota:* ' + note : null,
         '',
         '*Productos solicitados:*'
       ].filter(Boolean);
@@ -2249,24 +2266,24 @@
         const subUsd = qty * Number(prod.price);
         const subBs = subUsd * Number(settings.bcvRate);
         totalUsd += subUsd;
-        lines.push(`${idx + 1}. *${prod.name}*`);
-        lines.push(`   Cant: ${qty} × $${Number(prod.price).toFixed(2)} = *$${subUsd.toFixed(2)}* (Bs. ${formatBs(subBs)})`);
+        lines.push((idx + 1) + '. *' + prod.name + '*');
+        lines.push('   Cant: ' + qty + ' × $' + Number(prod.price).toFixed(2) + ' = *$' + subUsd.toFixed(2) + '* (Bs. ' + formatBs(subBs) + ')');
         const firstImg = getProductImages(prod)[0];
         if (firstImg && firstImg.startsWith('http')) {
-          lines.push(`   🖼️ Foto: ${firstImg}`);
+          lines.push('   🖼️ Foto: ' + firstImg);
         }
       });
 
       const totalBs = totalUsd * Number(settings.bcvRate);
       lines.push('');
-      lines.push(`💱 *Tasa BCV:* Bs. ${formatBs(settings.bcvRate)}`);
-      lines.push(`💵 *TOTAL USD:* $${totalUsd.toFixed(2)}`);
-      lines.push(`🇻🇪 *TOTAL BS:* Bs. ${formatBs(totalBs)}`);
+      lines.push('💱 *Tasa BCV:* Bs. ' + formatBs(settings.bcvRate));
+      lines.push('💵 *TOTAL USD:* $' + totalUsd.toFixed(2));
+      lines.push('🇻🇪 *TOTAL BS:* Bs. ' + formatBs(totalBs));
       lines.push('');
       lines.push('Enviado desde el catálogo online de *Beauty Rey* 🩵');
 
       const phone = String(settings.whatsapp || '').replace(/[^0-9]/g, '');
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
     }
 
     function toggleCart(open) {
@@ -2333,7 +2350,7 @@
 
     function switchAdminTab(tabId, btn) {
       ['inventory', 'product-form', 'settings', 'cloud'].forEach((id) => {
-        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tabId);
       });
       document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
@@ -2345,7 +2362,7 @@
       const outCount = products.filter((p) => Number(p.stock || 0) === 0).length;
       const totalValueUsd = products.reduce((a, p) => a + (Number(p.price || 0) * Number(p.stock || 0)), 0);
 
-      document.getElementById('tab-btn-inventory').textContent = `📦 Inventario (${products.length})`;
+      document.getElementById('tab-btn-inventory').textContent = '📦 Inventario (' + products.length + ')';
       document.getElementById('admin-kpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">Publicados</div><div class="kpi-val">${visibleCount} / ${products.length}</div></div>
         <div class="kpi-card"><div class="kpi-label">Stock Total</div><div class="kpi-val">${totalUnits}</div></div>
@@ -2353,7 +2370,8 @@
         <div class="kpi-card"><div class="kpi-label">Valor Stock</div><div class="kpi-val" style="color:var(--success)">$${totalValueUsd.toFixed(0)}</div></div>
       `;
 
-      const aq = (document.getElementById('admin-search')?.value || '').trim().toLowerCase();
+      const adminSearchEl = document.getElementById('admin-search');
+      const aq = (adminSearchEl ? adminSearchEl.value : '').trim().toLowerCase();
       const list = products.filter((p) => !aq || p.name.toLowerCase().includes(aq) || p.category.toLowerCase().includes(aq));
 
       document.getElementById('admin-products-list').innerHTML = list.map((p) => {
@@ -2395,7 +2413,7 @@
       p.stock = Math.max(0, Number(p.stock || 0) + delta);
       await saveSingleProduct(p);
       renderAdminInventory();
-      renderCatalog();
+      renderCatalog(false);
       updateCartUI();
     }
 
@@ -2407,7 +2425,7 @@
       await saveSingleProduct(p);
       renderCategories();
       renderAdminInventory();
-      renderCatalog();
+      renderCatalog(false);
       updateCartUI();
       showToast(p.active ? 'Producto publicado en tienda' : 'Producto bajado (oculto)');
     }
@@ -2434,11 +2452,11 @@
       document.getElementById('prod-desc').value = p.desc || '';
       document.getElementById('prod-active').checked = p.active !== false;
       document.getElementById('prod-img-url').value = '';
-      document.getElementById('form-mode-title').textContent = `✏️ Editando: ${p.name}`;
+      document.getElementById('form-mode-title').textContent = '✏️ Editando: ' + p.name;
 
-      if (Array.isArray(p.imgs) && p.imgs.length) formImages = [...p.imgs];
-      else if (p.img && p.img.trim()) formImages = [p.img.trim()];
-      else if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) formImages = [...window.BEAUTY_REY_IMAGES[p.id]];
+      if (Array.isArray(p.imgs) && p.imgs.length) formImages = p.imgs.slice();
+      else if (p.img && String(p.img).trim()) formImages = [String(p.img).trim()];
+      else if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id])) formImages = window.BEAUTY_REY_IMAGES[p.id].slice();
       else formImages = [];
 
       renderFormImages();
@@ -2449,7 +2467,7 @@
       document.getElementById('photo-count-badge').textContent = formImages.length;
       const grid = document.getElementById('photo-preview-grid');
       if (!formImages.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; font-size:12.5px; color:var(--ink-muted);">Aún no hay fotos cargadas. Toca <strong>📷 Elegir fotos de galería</strong> para agregar hasta ${MAX_PRODUCT_IMAGES} fotos (colores/tonos).</div>`;
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:18px; font-size:12.5px; color:var(--ink-muted);">Aún no hay fotos cargadas. Toca <strong>📷 Elegir fotos de galería</strong> para agregar hasta ' + MAX_PRODUCT_IMAGES + ' fotos (colores/tonos).</div>';
         return;
       }
 
@@ -2469,7 +2487,9 @@
     function moveFormImage(idx, delta) {
       const target = idx + delta;
       if (target < 0 || target >= formImages.length) return;
-      [formImages[idx], formImages[target]] = [formImages[target], formImages[idx]];
+      const tmp = formImages[idx];
+      formImages[idx] = formImages[target];
+      formImages[target] = tmp;
       renderFormImages();
     }
 
@@ -2483,7 +2503,7 @@
       const url = input.value.trim();
       if (!url) return;
       if (formImages.length >= MAX_PRODUCT_IMAGES) {
-        showToast(`Máximo ${MAX_PRODUCT_IMAGES} fotos por producto`);
+        showToast('Máximo ' + MAX_PRODUCT_IMAGES + ' fotos por producto');
         return;
       }
       if (!/^https?:\/\/|^\.\//i.test(url)) {
@@ -2530,18 +2550,18 @@
 
       const slotsLeft = MAX_PRODUCT_IMAGES - formImages.length;
       if (slotsLeft <= 0) {
-        showToast(`Ya tienes el máximo de ${MAX_PRODUCT_IMAGES} fotos`);
+        showToast('Ya tienes el máximo de ' + MAX_PRODUCT_IMAGES + ' fotos');
         return;
       }
 
       const toProcess = files.slice(0, slotsLeft);
-      showToast(`Optimizando ${toProcess.length} ${toProcess.length === 1 ? 'foto' : 'fotos'}...`);
+      showToast('Optimizando ' + toProcess.length + ' ' + (toProcess.length === 1 ? 'foto' : 'fotos') + '...');
 
       let added = 0;
-      for (const file of toProcess) {
+      for (let i = 0; i < toProcess.length; i++) {
         try {
-          const compressed = await compressImageFile(file);
-          const projectedBytes = [...formImages, compressed].reduce((sum, s) => sum + s.length, 0);
+          const compressed = await compressImageFile(toProcess[i]);
+          const projectedBytes = formImages.concat([compressed]).reduce((sum, s) => sum + s.length, 0);
           if (projectedBytes > 880000) {
             showToast('Se alcanzó el límite óptimo de peso para este producto');
             break;
@@ -2554,7 +2574,7 @@
       }
 
       renderFormImages();
-      if (added > 0) showToast(`Listo: ${added} ${added === 1 ? 'foto añadida' : 'fotos añadidas'}. Toca Guardar Producto`);
+      if (added > 0) showToast('Listo: ' + added + ' ' + (added === 1 ? 'foto añadida' : 'fotos añadidas') + '. Toca Guardar Producto');
     }
 
     async function saveProduct(e) {
@@ -2565,18 +2585,18 @@
 
       try {
         const existingId = document.getElementById('edit-product-id').value;
-        const id = existingId || (`br-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+        const id = existingId || ('br-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
         const existing = products.find((x) => x.id === id);
-        const minOrder = products.reduce((m, p) => Math.min(m, p.order ?? 1), 1);
+        const minOrder = products.reduce((m, p) => Math.min(m, typeof p.order === 'number' ? p.order : 1), 1);
 
         const obj = normalizeProduct({
-          id,
+          id: id,
           name: document.getElementById('prod-name').value.trim(),
           category: document.getElementById('prod-cat').value,
           price: Number(document.getElementById('prod-price').value),
           stock: Number(document.getElementById('prod-stock').value),
           desc: document.getElementById('prod-desc').value.trim(),
-          imgs: [...formImages],
+          imgs: formImages.slice(),
           active: document.getElementById('prod-active').checked,
           order: existing ? existing.order : minOrder - 1
         });
@@ -2589,7 +2609,7 @@
         await saveSingleProduct(obj);
 
         renderCategories();
-        renderCatalog();
+        renderCatalog(false);
         renderAdminInventory();
         updateCartUI();
         switchAdminTab('inventory', document.getElementById('tab-btn-inventory'));
@@ -2603,12 +2623,12 @@
     function askDeleteProduct(id) {
       const p = products.find((x) => x.id === id);
       if (!p) return;
-      openConfirmModal('¿Eliminar producto?', `Se borrará "${p.name}" definitivamente del catálogo.`, async () => {
+      openConfirmModal('¿Eliminar producto?', 'Se borrará "' + p.name + '" definitivamente del catálogo.', async () => {
         products = products.filter((x) => x.id !== id);
         delete cart[id];
         await deleteSingleProduct(id);
         renderCategories();
-        renderCatalog();
+        renderCatalog(false);
         renderAdminInventory();
         updateCartUI();
         showToast('Producto eliminado');
@@ -2621,7 +2641,7 @@
         persistLocalState();
         if (isCloudConnected) await pushAllLocalToCloud(true);
         renderCategories();
-        renderCatalog();
+        renderCatalog(true);
         renderAdminInventory();
         updateCartUI();
         showToast('Catálogo restaurado (65 productos)');
@@ -2643,14 +2663,14 @@
       if (manualBcv > 0) settings.bcvRate = manualBcv;
       await saveSettingsToCloud();
       updateBCVDisplay();
-      renderCatalog();
+      renderCatalog(false);
       updateCartUI();
       showToast('Configuración guardada');
     }
 
     function copyShareLink(mode) {
       const base = window.location.origin + window.location.pathname;
-      const link = mode === 'cliente' ? `${base}?cliente=1` : `${base}?admin=1`;
+      const link = mode === 'cliente' ? (base + '?cliente=1') : (base + '?admin=1');
       if (navigator.clipboard) {
         navigator.clipboard.writeText(link).catch(() => {});
       } else {
@@ -2673,7 +2693,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.apiKey && parsed.projectId) config = parsed;
         }
-      } catch {}
+      } catch (e) {}
 
       if (!config || !config.apiKey || !config.projectId) {
         updateSyncBadge(false);
@@ -2681,16 +2701,25 @@
       }
 
       try {
-        const [{ initializeApp, getApps }, { getFirestore, collection, doc, setDoc, deleteDoc, writeBatch, onSnapshot }] = await Promise.all([
+        const mods = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
         ]);
+        const initializeApp = mods[0].initializeApp;
+        const getApps = mods[0].getApps;
+        const getFirestore = mods[1].getFirestore;
+        const collection = mods[1].collection;
+        const doc = mods[1].doc;
+        const setDoc = mods[1].setDoc;
+        const deleteDoc = mods[1].deleteDoc;
+        const writeBatch = mods[1].writeBatch;
+        const onSnapshot = mods[1].onSnapshot;
 
         const app = getApps().length ? getApps()[0] : initializeApp(config);
         const db = getFirestore(app);
         const productsCol = collection(db, 'beauty_rey_products');
         const settingsDoc = doc(db, 'beauty_rey_config', 'settings');
-        firestoreApi = { db, doc, setDoc, deleteDoc, writeBatch, productsCol, settingsDoc };
+        firestoreApi = { db: db, doc: doc, setDoc: setDoc, deleteDoc: deleteDoc, writeBatch: writeBatch, productsCol: productsCol, settingsDoc: settingsDoc };
 
         onSnapshot(productsCol, async (snap) => {
           isCloudConnected = true;
@@ -2702,11 +2731,11 @@
             }
             return;
           }
-          products = snap.docs.map((d, idx) => normalizeProduct({ id: d.id, ...d.data() }, idx + 1));
+          products = snap.docs.map((d, idx) => normalizeProduct(Object.assign({ id: d.id }, d.data()), idx + 1));
           sortProductsInPlace();
           persistLocalState();
           renderCategories();
-          renderCatalog();
+          renderCatalog(false);
           updateCartUI();
           if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
         }, (err) => {
@@ -2718,7 +2747,8 @@
         onSnapshot(settingsDoc, (snap) => {
           if (snap.exists()) {
             const d = snap.data();
-            settings = { ...settings, whatsapp: d.whatsapp || settings.whatsapp, pin: d.pin || settings.pin };
+            settings.whatsapp = d.whatsapp || settings.whatsapp;
+            settings.pin = d.pin || settings.pin;
             persistLocalState();
           }
         });
@@ -2733,7 +2763,7 @@
       if (!isCloudConnected || !firestoreApi) return;
       try {
         const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', productObj.id);
-        await firestoreApi.setDoc(ref, { ...productObj, updatedAt: Date.now() }, { merge: true });
+        await firestoreApi.setDoc(ref, Object.assign({}, productObj, { updatedAt: Date.now() }), { merge: true });
       } catch (err) {
         console.warn('Error guardando producto en Firestore:', err);
         showToast('Guardado local (verifica reglas de Firestore)');
@@ -2765,7 +2795,7 @@
       }
     }
 
-    async function pushAllLocalToCloud(silent = false) {
+    async function pushAllLocalToCloud(silent) {
       if (!firestoreApi) {
         showToast('Firebase no está conectado');
         return;
@@ -2776,12 +2806,12 @@
           const batch = firestoreApi.writeBatch(firestoreApi.db);
           products.slice(i, i + chunkSize).forEach((p) => {
             const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', p.id);
-            batch.set(ref, { ...p, updatedAt: Date.now() }, { merge: true });
+            batch.set(ref, Object.assign({}, p, { updatedAt: Date.now() }), { merge: true });
           });
           await batch.commit();
         }
         await saveSettingsToCloud();
-        if (!silent) showToast(`Catálogo sincronizado (${products.length} productos en la nube)`);
+        if (!silent) showToast('Catálogo sincronizado (' + products.length + ' productos en la nube)');
       } catch (err) {
         console.warn('Error subiendo lote a Firestore:', err);
         showToast('Error subiendo a Firestore (revisa las reglas)');
@@ -2796,7 +2826,7 @@
         localStorage.setItem(STORAGE_KEYS.FIREBASE, JSON.stringify(parsed));
         showToast('Conectando con Firebase...');
         await initFirebaseIfConfigured();
-      } catch {
+      } catch (e) {
         showToast('JSON de Firebase inválido');
       }
     }
