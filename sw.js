@@ -1,8 +1,9 @@
-// Service Worker - Beauty Rey v3.0 (Network-First para actualizaciones online en tiempo real)
-const CACHE_NAME = 'beauty-rey-cache-v3.0';
+// Service Worker - Beauty Rey v4.1 (Network-First + caché de fotos reales)
+const CACHE_NAME = 'beauty-rey-cache-v4.1';
 const urlsToCache = [
   './',
   './index.html',
+  './imagenes.js',
   './manifest.json'
 ];
 
@@ -30,12 +31,13 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Nunca cachear tasa BCV ni Firebase Firestore
+  // Nunca cachear tasa BCV ni Firebase Firestore (siempre tiempo real)
   if (
     url.hostname.includes('dolarapi') ||
     url.hostname.includes('pydolarve') ||
     url.hostname.includes('firestore.googleapis.com') ||
-    url.hostname.includes('firebase')
+    url.hostname.includes('firebase') ||
+    url.hostname.includes('googleapis.com')
   ) {
     event.respondWith(fetch(event.request));
     return;
