@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#38B6FF" />
+  <meta name="description" content="Beauty Rey By: Reynalis Carreño — Maquillaje en tendencia, skincare, regalos personalizados, carteras y accesorios con stock real en vivo y tasa BCV." />
+  <title>Beauty Rey | By: Reynalis Carreño</title>
+
+  <!-- Conexión PWA y Archivo de Imágenes Reales -->
+  <link rel="manifest" href="./manifest.json" />
+  <script src="./imagenes.js"></script>
+
+  <!-- Google Fonts: Cormorant Garamond, Dancing Script & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- GSAP 3.12.5 + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --bg-white: #FFFFFF;
+      --bg-ice: #F4FAFF;
+      --bg-sky-soft: #E8F5FF;
+      --sky-primary: #38B6FF;
+      --sky-deep: #1496E6;
+      --sky-pale: #BDE4FF;
+      --ink: #14181F;
+      --ink-soft: #4B5B6E;
+      --ink-muted: #7C8FA6;
+      --border-soft: rgba(56, 182, 255, 0.22);
+      --border-card: rgba(20, 24, 31, 0.08);
+      --shadow-card: 0 12px 32px rgba(20, 150, 230, 0.08);
+      --shadow-hover: 0 22px 44px rgba(56, 182, 255, 0.18);
+      --success: #0F9D58;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-script: 'Dancing Script', cursive;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      scroll-behavior: auto;
+      background-color: var(--bg-white);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 36%, #FFFFFF 70%, #F2F9FF 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Barra de progreso superior */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--sky-primary), #6CD0FF, var(--sky-deep));
+      z-index: 140;
+    }
+
+    /* Partículas celestes flotantes */
+    #sparkles-canvas {
+      position: fixed;
+      inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+    }
+
+    /* Escenario Central Parallax (Corazón Celeste Inclinado) */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .centerpiece-wrap {
+      position: relative;
+      width: min(76vw, 440px);
+      height: min(76vw, 440px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    .centerpiece-halo {
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 182, 255, 0.22) 0%, rgba(189, 228, 255, 0.14) 45%, rgba(255, 255, 255, 0) 72%);
+      filter: blur(22px);
+    }
+
+    .centerpiece-ring {
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 182, 255, 0.22);
+    }
+
+    .centerpiece-ring-2 {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 182, 255, 0.28);
+    }
+
+    .centerpiece-svg {
+      width: 64%;
+      height: 64%;
+      filter: drop-shadow(0 18px 34px rgba(56, 182, 255, 0.25));
+    }
+
+    /* Navbar Minimalista Glass */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px clamp(14px, 4vw, 42px);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(56, 182, 255, 0.16);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-logo-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--sky-pale);
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(56, 182, 255, 0.18);
+    }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
+    .brand-title span { font-family: var(--font-script); color: var(--sky-deep); font-size: 23px; letter-spacing: 0; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    .bcv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-sky-soft);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bcv-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(15, 157, 88, 0.6);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 24, 31, 0.12);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--sky-primary);
+      background: var(--bg-ice);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.primary-pill {
+      background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(56, 182, 255, 0.34);
+    }
+
+    .cart-count-badge {
+      position: absolute;
+      top: -5px; right: -4px;
+      min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 11px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+
+    main { position: relative; z-index: 2; }
+
+    /* HERO MINIMALISTA */
+    .hero-section {
+      min-height: 94svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 108px 20px 64px;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--sky-deep);
+      font-weight: 700;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(3.1rem, 11vw, 7rem);
+      letter-spacing: 0.12em;
+      line-height: 1.02;
+      color: var(--ink);
+    }
+
+    .hero-title .script-rey {
+      font-family: var(--font-script);
+      color: var(--sky-primary);
+      letter-spacing: 0.02em;
+      font-weight: 700;
+    }
+
+    .hero-byline {
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      color: var(--ink-soft);
+      letter-spacing: 0.08em;
+    }
+
+    .hero-subtitle {
+      margin-top: 16px;
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      color: var(--ink-soft);
+      max-width: 560px;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(8px);
+      padding: 10px 18px;
+      border-radius: 18px;
+    }
+
+    .hero-cta-row {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-luxury {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid rgba(56, 182, 255, 0.45);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      transition: all 0.25s ease;
+    }
+
+    .btn-luxury.filled {
+      background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 12px 26px rgba(56, 182, 255, 0.34);
+    }
+
+    .btn-luxury:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(56, 182, 255, 0.28);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--sky-deep); font-weight: 600;
+    }
+
+    .scroll-line {
+      width: 1.5px; height: 32px;
+      background: linear-gradient(to bottom, var(--sky-primary), transparent);
+      animation: scrollPulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes scrollPulse {
+      0% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; }
+      50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      100% { transform: scaleY(0.2); transform-origin: bottom; opacity: 0.2; }
+    }
+
+    /* SCROLLYTELLING PARALLAX */
+    .story-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 6vh 20px 10vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12vh;
+    }
+
+    .story-block { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
+    .story-block.reverse .story-card { grid-column: 2; }
+
+    .story-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      padding: clamp(24px, 4vw, 38px);
+      box-shadow: 0 20px 50px rgba(56, 182, 255, 0.10);
+      will-change: transform, opacity;
+    }
+
+    .story-num {
+      font-size: 11px; letter-spacing: 0.24em; color: var(--sky-deep);
+      text-transform: uppercase; font-weight: 700; margin-bottom: 10px; display: block;
+    }
+
+    .story-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 600; line-height: 1.08; margin-bottom: 12px; color: var(--ink);
+    }
+
+    .story-copy { font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+
+    .story-metrics {
+      margin-top: 20px; display: flex; gap: 24px;
+      padding-top: 16px; border-top: 1px solid rgba(56, 182, 255, 0.16);
+    }
+
+    .story-metric strong { display: block; font-family: var(--font-serif); font-size: 28px; color: var(--sky-deep); }
+    .story-metric span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); font-weight: 600; }
+
+    /* MARQUEE CINÉTICO */
+    .marquee-wrap {
+      padding: 20px 0;
+      border-top: 1px solid rgba(56, 182, 255, 0.18);
+      border-bottom: 1px solid rgba(56, 182, 255, 0.18);
+      background: rgba(255, 255, 255, 0.94);
+      overflow: hidden; white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-flex; align-items: center; gap: 34px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.2rem, 2.6vw, 1.85rem);
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ink); will-change: transform;
+    }
+
+    .marquee-track span.dot { color: var(--sky-primary); }
+
+    /* COLECCIONES NUMERADAS */
+    .collections-section {
+      padding: 68px clamp(16px, 4vw, 48px) 44px;
+      max-width: 1340px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 28px;
+    }
+
+    .section-kicker {
+      font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--sky-deep); font-weight: 700; margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.6vw, 3.2rem);
+      font-weight: 600; line-height: 1.05; color: var(--ink);
+    }
+
+    .collections-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .collection-tile {
+      position: relative;
+      height: 270px;
+      border-radius: 22px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-card);
+      will-change: transform, opacity;
+    }
+
+    .collection-tile img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .collection-tile:hover img { transform: scale(1.08); }
+
+    .collection-overlay {
+      position: absolute; inset: 0; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(20, 24, 31, 0.08) 0%, rgba(20, 24, 31, 0.72) 100%);
+    }
+
+    .collection-num { font-family: var(--font-serif); font-size: 28px; color: #FFFFFF; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+    .collection-name { font-family: var(--font-serif); font-size: 24px; color: #FFFFFF; margin-bottom: 2px; }
+    .collection-sub { font-size: 12px; color: #E2F3FF; }
+
+    /* CATÁLOGO COMPLETO */
+    .catalog-section {
+      background: rgba(255, 255, 255, 0.96);
+      padding: 40px clamp(14px, 4vw, 48px) 110px;
+      position: relative; z-index: 4;
+      border-top: 1px solid rgba(56, 182, 255, 0.14);
+    }
+
+    .catalog-inner { max-width: 1340px; margin: 0 auto; }
+
+    .catalog-toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 18px; padding: 14px;
+      border-radius: 20px;
+      background: var(--bg-ice);
+      border: 1px solid var(--border-soft);
+    }
+
+    .search-box { flex: 1 1 240px; position: relative; }
+
+    .search-box input {
+      width: 100%; padding: 11px 16px 11px 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 182, 255, 0.3);
+      background: #FFFFFF; color: var(--ink);
+      font-family: var(--font-sans); font-size: 14px; outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--sky-primary); box-shadow: 0 0 0 3px rgba(56, 182, 255, 0.15); }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; }
+
+    .category-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .cat-pill {
+      padding: 8px 15px; border-radius: 999px;
+      border: 1px solid rgba(56, 182, 255, 0.28);
+      background: #FFFFFF; color: var(--ink-soft);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .cat-pill.active, .cat-pill:hover {
+      background: var(--sky-primary); color: #FFFFFF;
+      border-color: var(--sky-primary);
+      box-shadow: 0 6px 14px rgba(56, 182, 255, 0.28);
+    }
+
+    .sync-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 22px; font-size: 12.5px; color: var(--ink-soft);
+    }
+
+    .sync-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--bg-ice); border: 1px solid var(--border-soft);
+      font-size: 12px; color: var(--ink-soft); font-weight: 500;
+    }
+
+    /* GRID DE PRODUCTOS */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .product-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+      will-change: transform, opacity;
+    }
+
+    .product-card:hover {
+      border-color: rgba(56, 182, 255, 0.55);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .product-card.out-of-stock { opacity: 0.62; }
+
+    /* Imagen 1:1 limpia + Zoom + Mini Galería */
+    .product-img-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #FFFFFF;
+      border-bottom: 1px solid rgba(56, 182, 255, 0.12);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      cursor: zoom-in;
+    }
+
+    .product-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      padding: 6px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .product-card:hover .product-img-wrap img { transform: scale(1.04); }
+
+    .product-badges {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+      pointer-events: none;
+    }
+
+    .badge-cat {
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(56, 182, 255, 0.26);
+      color: var(--ink);
+      backdrop-filter: blur(6px);
+    }
+
+    .badge-stock {
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    .badge-stock.ok { background: rgba(232, 249, 239, 0.95); color: #0B7A43; border: 1px solid rgba(15, 157, 88, 0.25); }
+    .badge-stock.low { background: rgba(254, 243, 199, 0.96); color: #B45309; border: 1px solid rgba(217, 119, 6, 0.3); }
+    .badge-stock.zero { background: rgba(254, 226, 226, 0.96); color: #B91C1C; border: 1px solid rgba(220, 38, 38, 0.3); }
+
+    .gallery-nav {
+      position: absolute;
+      bottom: 8px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(20, 24, 31, 0.68);
+      backdrop-filter: blur(6px);
+      z-index: 3;
+    }
+
+    .gallery-arrow {
+      background: none; border: none; color: #FFFFFF;
+      font-size: 13px; font-weight: 700; cursor: pointer; padding: 0 4px; line-height: 1;
+    }
+
+    .gallery-dots { display: flex; gap: 4px; align-items: center; }
+    .gallery-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer; border: none; padding: 0;
+    }
+    .gallery-dot.active { background: #38B6FF; transform: scale(1.25); }
+
+    .product-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+
+    .product-name {
+      font-family: var(--font-serif);
+      font-size: 20px; font-weight: 700; line-height: 1.16;
+      color: var(--ink);
+    }
+
+    /* Pestañita Desplegable para Descripción Oculta */
+    .desc-accordion {
+      border-radius: 12px;
+      background: var(--bg-ice);
+      border: 1px solid rgba(56, 182, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .desc-toggle-btn {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px;
+      background: transparent; border: none;
+      color: var(--sky-deep);
+      font-family: var(--font-sans);
+      font-size: 12px; font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .desc-toggle-btn:hover { background: rgba(56, 182, 255, 0.08); }
+
+    .desc-chevron {
+      display: inline-block;
+      transition: transform 0.28s ease;
+      font-size: 11px;
+    }
+
+    .desc-accordion.open .desc-chevron { transform: rotate(180deg); }
+
+    .desc-content {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.25s ease, padding 0.25s ease;
+      padding: 0 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      white-space: pre-line;
+    }
+
+    .desc-accordion.open .desc-content {
+      max-height: 420px;
+      opacity: 1;
+      padding: 4px 12px 11px;
+      border-top: 1px solid rgba(56, 182, 255, 0.12);
+    }
+
+    .price-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 14px;
+      background: #F7FBFF;
+      border: 1px solid rgba(56, 182, 255, 0.18);
+    }
+
+    .price-usd { font-size: 19px; font-weight: 700; color: var(--ink); }
+    .price-bs { font-size: 12px; font-weight: 700; color: var(--sky-deep); }
+
+    .add-btn {
+      width: 100%; padding: 11px 14px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
+      color: #FFFFFF; font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(56, 182, 255, 0.25);
+      transition: all 0.22s ease;
+    }
+
+    .add-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .add-btn:disabled { background: #E5EDF5; color: #8A9BB0; box-shadow: none; cursor: not-allowed; }
+
+    /* FOOTER */
+    footer {
+      background: #FFFFFF;
+      border-top: 1px solid rgba(56, 182, 255, 0.16);
+      padding: 44px 20px 92px;
+      text-align: center;
+      position: relative; z-index: 4;
+    }
+
+    .footer-logo { font-family: var(--font-serif); font-size: 28px; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 6px; }
+    .footer-logo span { font-family: var(--font-script); color: var(--sky-primary); letter-spacing: 0; }
+    .footer-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 10px; }
+
+    /* BARRA FLOTANTE DE CARRITO */
+    .floating-cart-bar {
+      position: fixed; bottom: 18px; left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 85;
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 22px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--sky-primary), var(--sky-deep));
+      color: #FFFFFF; font-weight: 700; font-size: 13.5px;
+      box-shadow: 0 16px 36px rgba(20, 150, 230, 0.36);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .floating-cart-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    /* OVERLAY, LIGHTBOX, DRAWER, MODALES & ADMIN */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(15, 25, 38, 0.52);
+      backdrop-filter: blur(6px);
+      z-index: 100; opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 135;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(10, 18, 28, 0.88);
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 620px); max-height: 82vh;
+      border-radius: 20px; background: #FFFFFF; object-fit: contain;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .lightbox-close {
+      position: fixed; top: 18px; right: 18px;
+      width: 42px; height: 42px; border-radius: 50%;
+      border: none; background: #FFFFFF; color: var(--ink);
+      font-size: 20px; font-weight: 700; cursor: pointer;
+    }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(100vw, 440px);
+      background: #FFFFFF;
+      border-left: 1px solid var(--border-soft);
+      z-index: 105; display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -14px 0 40px rgba(20, 24, 31, 0.14);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(56, 182, 255, 0.16);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-ice);
+    }
+
+    .drawer-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--ink); }
+
+    .close-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(20, 24, 31, 0.14);
+      background: #FFFFFF; color: var(--ink); font-size: 16px; cursor: pointer;
+    }
+
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+    .cart-item {
+      display: flex; gap: 12px; padding: 11px; border-radius: 16px;
+      background: var(--bg-ice); border: 1px solid rgba(56, 182, 255, 0.18);
+      margin-bottom: 10px; align-items: center;
+    }
+    .cart-item img {
+      width: 60px; height: 60px; border-radius: 12px;
+      object-fit: contain; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cart-item-price { font-size: 12px; color: var(--sky-deep); font-weight: 600; margin-bottom: 7px; }
+
+    .qty-controls {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #FFFFFF; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(56, 182, 255, 0.3);
+    }
+    .qty-controls button { background: none; border: none; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; padding: 0 4px; }
+
+    .drawer-footer {
+      padding: 16px 20px 22px;
+      border-top: 1px solid rgba(56, 182, 255, 0.16);
+      background: #FAFDFF;
+    }
+
+    .checkout-fields { display: grid; gap: 9px; margin-bottom: 12px; }
+
+    .input-field {
+      width: 100%; padding: 10px 13px; border-radius: 12px;
+      border: 1px solid rgba(56, 182, 255, 0.3);
+      background: #FFFFFF; color: var(--ink);
+      font-family: var(--font-sans); font-size: 13.5px; outline: none;
+    }
+    .input-field:focus { border-color: var(--sky-primary); box-shadow: 0 0 0 3px rgba(56, 182, 255, 0.12); }
+
+    .totals-box {
+      padding: 11px 14px; border-radius: 14px;
+      background: var(--bg-sky-soft); border: 1px solid var(--border-soft);
+      margin-bottom: 12px; font-size: 13px;
+    }
+    .totals-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .totals-line.big {
+      font-size: 17px; font-weight: 700; color: var(--ink);
+      margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(56, 182, 255, 0.24);
+    }
+
+    .btn-whatsapp {
+      width: 100%; padding: 14px 18px; border-radius: 15px; border: none;
+      background: linear-gradient(135deg, #25D366, #19A84E);
+      color: #FFFFFF; font-family: var(--font-sans); font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 24px rgba(37, 211, 102, 0.3);
+      transition: transform 0.2s ease;
+    }
+    .btn-whatsapp:hover { transform: translateY(-1px); }
+
+    /* MINI MODALES (PIN Y CONFIRMACIÓN) */
+    .mini-modal {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 360px);
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 24px;
+      z-index: 125;
+      box-shadow: 0 24px 60px rgba(20, 24, 31, 0.22);
+      text-align: center;
+      display: none;
+    }
+    .mini-modal.open { display: block; }
+
+    /* MODAL ADMIN */
+    .admin-modal {
+      position: fixed; inset: 14px; max-width: 1060px; margin: auto;
+      background: #FFFFFF; border: 1px solid var(--border-soft);
+      border-radius: 24px; z-index: 110; display: none; flex-direction: column;
+      overflow: hidden; box-shadow: 0 28px 80px rgba(20, 24, 31, 0.28);
+    }
+    .admin-modal.open { display: flex; }
+
+    .admin-tabs {
+      display: flex; gap: 8px; padding: 12px 20px;
+      border-bottom: 1px solid rgba(56, 182, 255, 0.16);
+      overflow-x: auto; background: #FAFDFF;
+    }
+    .admin-tab {
+      padding: 8px 15px; border-radius: 999px;
+      border: 1px solid rgba(56, 182, 255, 0.26);
+      background: #FFFFFF; color: var(--ink-soft);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .admin-tab.active { background: var(--sky-primary); color: #FFFFFF; border-color: transparent; }
+
+    .admin-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .kpi-card { padding: 14px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft); }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); font-weight: 700; margin-bottom: 4px; }
+    .kpi-val { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--ink); }
+
+    .admin-row {
+      display: grid; grid-template-columns: 50px 1.6fr 1fr auto auto;
+      gap: 10px; align-items: center; padding: 10px; border-radius: 14px;
+      background: #FAFDFF; border: 1px solid rgba(56, 182, 255, 0.16); margin-bottom: 8px;
+    }
+    .admin-row img { width: 50px; height: 50px; border-radius: 10px; object-fit: contain; background: #FFFFFF; border: 1px solid rgba(0,0,0,0.06); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field-label { display: block; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 5px; font-weight: 700; }
+
+    .toast {
+      position: fixed; top: 74px; left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      background: var(--ink); color: #FFFFFF;
+      padding: 10px 20px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 200;
+      opacity: 0; pointer-events: none; transition: all 0.28s ease;
+      box-shadow: 0 12px 28px rgba(20, 24, 31, 0.26);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .collections-grid { grid-template-columns: repeat(2, 1fr); }
+      .story-block { grid-template-columns: 1fr; }
+      .story-block.reverse .story-card { grid-column: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .bcv-pill .bcv-label-hide { display: none; }
+      .collections-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .collection-tile { height: 190px; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .product-body { padding: 11px; gap: 8px; }
+      .product-name { font-size: 16px; }
+      .price-row { flex-direction: column; gap: 1px; padding: 8px 10px; }
+      .price-usd { font-size: 16.5px; }
+      .price-bs { font-size: 11px; }
+      .add-btn { font-size: 11.5px; padding: 10px 8px; }
+      .admin-row { grid-template-columns: 44px 1fr; }
+      .admin-modal { inset: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+  <canvas id="sparkles-canvas"></canvas>
+
+  <!-- Escenario Parallax Fijo Central (Corazón Celeste Beauty Rey) -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="centerpiece-wrap" id="hero-centerpiece">
+      <div class="centerpiece-halo"></div>
+      <div class="centerpiece-ring" id="ring-outer"></div>
+      <div class="centerpiece-ring-2" id="ring-inner"></div>
+      <svg class="centerpiece-svg" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyHeart" x1="40" y1="30" x2="320" y2="330" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6CD0FF" />
+            <stop offset="55%" stop-color="#38B6FF" />
+            <stop offset="100%" stop-color="#1496E6" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-14 180 180)">
+          <path d="M180 298C173 298 167 295 162 290C108 247 46 196 46 134C46 86 83 52 128 52C155 52 174 66 180 88C186 66 205 52 232 52C277 52 314 86 314 134C314 196 252 247 198 290C193 295 187 298 180 298Z"
+                fill="rgba(56,182,255,0.07)" stroke="url(#skyHeart)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <path d="M276 74L281 88L295 93L281 98L276 112L271 98L257 93L271 88L276 74Z" fill="#38B6FF" opacity="0.7" />
+        <path d="M78 242L81 251L90 254L81 257L78 266L75 257L66 254L75 251L78 242Z" fill="#6CD0FF" opacity="0.75" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Navbar Superior -->
+  <header class="navbar">
+    <a href="#inicio" class="brand-lockup">
+      <img class="brand-logo-img" id="navbar-logo" alt="Beauty Rey Logo" />
+      <div class="brand-text">
+        <span class="brand-title">Beauty <span>Rey</span></span>
+        <span class="brand-sub">By: Reynalis Carreño</span>
+      </div>
+    </a>
+
+    <div class="nav-actions">
+      <div class="bcv-pill" id="bcv-pill" title="Tasa oficial Banco Central de Venezuela">
+        <span class="bcv-dot"></span>
+        <span class="bcv-label-hide">BCV</span>
+        <strong id="bcv-rate-nav">Bs. 948,97</strong>
+      </div>
+
+      <button class="icon-btn" id="btn-open-admin" onclick="openPinModal()" title="Panel de Administración">
+        <span>⚙️</span>
+        <span class="bcv-label-hide">Admin</span>
+      </button>
+
+      <button class="icon-btn primary-pill" onclick="toggleCart(true)" aria-label="Abrir carrito">
+        <span>🛍️</span>
+        <span class="bcv-label-hide">Carrito</span>
+        <span class="cart-count-badge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- 1. HERO -->
+    <section class="hero-section">
+      <p class="hero-eyebrow hero-anim">@beauty.reyy • Tienda Online</p>
+      <h1 class="hero-title hero-anim">Beauty <span class="script-rey">Rey</span></h1>
+      <p class="hero-byline hero-anim">By: Reynalis Carreño</p>
+      <p class="hero-subtitle hero-anim">Maquillaje, skincare, regalos personalizados, carteras y accesorios con existencia real y precios actualizados a tasa oficial BCV.</p>
+      <div class="hero-cta-row hero-anim">
+        <a href="#catalogo" class="btn-luxury filled">Explorar Catálogo ↓</a>
+        <a href="#colecciones" class="btn-luxury">Ver Colecciones</a>
+      </div>
+      <div class="scroll-cue">
+        <span>Desliza</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- 2. SCROLLYTELLING PARALLAX -->
+    <section class="story-section" id="historia">
+      <div class="story-block">
+        <article class="story-card story-reveal-left">
+          <span class="story-num">01 — Catálogo en Tiempo Real</span>
+          <h2 class="story-heading">Tu brillo diario, siempre con stock actualizado.</h2>
+          <p class="story-copy">
+            Explora cada producto con sus fotos reales, abre la pestañita de descripción cuando quieras ver tonos o beneficios, arma tu carrito y envía tu pedido listo por WhatsApp con totales en dólares y bolívares BCV.
+          </p>
+          <div class="story-metrics">
+            <div class="story-metric">
+              <strong id="metric-products">65</strong>
+              <span>Productos</span>
+            </div>
+            <div class="story-metric">
+              <strong id="metric-units">325</strong>
+              <span>Unidades hoy</span>
+            </div>
+            <div class="story-metric">
+              <strong>BCV</strong>
+              <span>Tasa en vivo</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="story-block reverse">
+        <article class="story-card story-reveal-right">
+          <span class="story-num">02 — Somos tus Cómplices</span>
+          <h2 class="story-heading">Maquillaje, skincare y regalos con alma.</h2>
+          <p class="story-copy">
+            Desde marcas top como ELF, Sheglam, Wet and Wild, Max Glow, Dolce Bella, Salome y Bioaqua hasta arreglos personalizados, portaretratos, gift cards y nuestra línea Beauty Rey Bag.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. MARQUEE CINÉTICO -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track">
+        <span>Beauty Rey</span><span class="dot">♡</span>
+        <span>Maquillaje</span><span class="dot">♡</span>
+        <span>Skincare</span><span class="dot">♡</span>
+        <span>Regalos Personalizados</span><span class="dot">♡</span>
+        <span>Beauty Rey Bag</span><span class="dot">♡</span>
+        <span>Stock Real en Vivo</span><span class="dot">♡</span>
+        <span>Beauty Rey</span><span class="dot">♡</span>
+        <span>Maquillaje</span><span class="dot">♡</span>
+        <span>Skincare</span><span class="dot">♡</span>
+      </div>
+    </div>
+
+    <!-- 4. COLECCIONES NUMERADAS -->
+    <section class="collections-section" id="colecciones">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Curaduría @beauty.reyy</p>
+          <h2 class="section-title">Elige tu categoría favorita</h2>
+        </div>
+        <a href="#catalogo" class="btn-luxury">Ver Todos</a>
+      </div>
+
+      <div class="collections-grid">
+        <div class="collection-tile col-anim" onclick="filterByCollection('Maquillaje')">
+          <img id="col-img-maq" alt="Maquillaje" loading="lazy" />
+          <div class="collection-overlay">
+            <span class="collection-num">01</span>
+            <div>
+              <h3 class="collection-name">Maquillaje</h3>
+              <p class="collection-sub">ELF, Sheglam, Max Glow, Salome</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="collection-tile col-anim" onclick="filterByCollection('Skincare')">
+          <img id="col-img-skin" alt="Skincare" loading="lazy" />
+          <div class="collection-overlay">
+            <span class="collection-num">02</span>
+            <div>
+              <h3 class="collection-name">Skincare</h3>
+              <p class="collection-sub">Bioaqua, Sadoer, Mascarillas</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="collection-tile col-anim" onclick="filterByCollection('Regalos')">
+          <img id="col-img-reg" alt="Regalos" loading="lazy" />
+          <div class="collection-overlay">
+            <span class="collection-num">03</span>
+            <div>
+              <h3 class="collection-name">Regalos</h3>
+              <p class="collection-sub">Arreglos, Gift Cards, Cuadros</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="collection-tile col-anim" onclick="filterByCollection('Carteras y Accesorios')">
+          <img id="col-img-acc" alt="Carteras y Accesorios" loading="lazy" />
+          <div class="collection-overlay">
+            <span class="collection-num">04</span>
+            <div>
+              <h3 class="collection-name">Carteras &amp; Joyas</h3>
+              <p class="collection-sub">Beauty Rey Bag y acero</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CATÁLOGO INTERACTIVO -->
+    <section class="catalog-section" id="catalogo">
+      <div class="catalog-inner">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Inventario Real Disponible</p>
+            <h2 class="section-title">Catálogo Beauty Rey</h2>
+          </div>
+          <div class="sync-chip" id="sync-status-chip">
+            <span>🔵</span>
+            <span>Modo Local (Conecta Firebase en Admin para tiempo real)</span>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Buscar labial, ELF, Bioaqua, cartera, arreglo..." oninput="renderCatalog(false)" />
+          </div>
+          <div class="category-pills" id="category-pills"></div>
+        </div>
+
+        <div class="sync-banner">
+          <span id="catalog-count-label">Mostrando 65 de 65 productos</span>
+          <span>Tasa BCV del día: <strong id="bcv-rate-inline">Bs. 948,97 / $</strong></span>
+        </div>
+
+        <div class="products-grid" id="products-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-logo">Beauty <span>Rey</span></div>
+    <p class="footer-sub">By: Reynalis Carreño • @beauty.reyy</p>
+    <p style="font-size: 11.5px; color: var(--ink-muted);">Precios convertidos automáticamente con la tasa oficial del Banco Central de Venezuela.</p>
+  </footer>
+
+  <!-- Barra Flotante de Carrito -->
+  <button class="floating-cart-bar" id="floating-cart-bar" onclick="toggleCart(true)">
+    <span id="floating-cart-summary">🛍️ 0 productos • $0.00</span>
+    <span>Ver pedido →</span>
+  </button>
+
+  <!-- Lightbox Zoom de Producto -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightbox-img" alt="Vista ampliada" onclick="event.stopPropagation()" />
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay" onclick="closeAllModals()"></div>
+
+  <!-- Drawer Carrito -->
+  <aside class="drawer" id="cart-drawer" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Tu Carrito</h3>
+      <button class="close-btn" onclick="toggleCart(false)">✕</button>
+    </div>
+
+    <div class="drawer-body" id="cart-items-container"></div>
+
+    <div class="drawer-footer">
+      <div class="checkout-fields">
+        <input class="input-field" type="text" id="customer-name" placeholder="Tu nombre completo *" />
+        <select class="input-field" id="delivery-type">
+          <option value="Delivery">Entrega: Delivery</option>
+          <option value="Retiro Personal">Entrega: Retiro Personal</option>
+          <option value="Envío Nacional">Entrega: Envío Nacional</option>
+        </select>
+        <input class="input-field" type="text" id="customer-note" placeholder="Nota opcional (tono, talla, dedicatoria...)" />
+      </div>
+
+      <div class="totals-box">
+        <div class="totals-line">
+          <span>Tasa BCV aplicada</span>
+          <strong id="cart-bcv-rate">Bs. 948,97 / $</strong>
+        </div>
+        <div class="totals-line big">
+          <span>Total USD</span>
+          <span id="cart-total-usd">$0.00</span>
+        </div>
+        <div class="totals-line" style="color: var(--sky-deep); font-weight: 700;">
+          <span>Total Bolívares</span>
+          <span id="cart-total-bs">Bs. 0,00</span>
+        </div>
+      </div>
+
+      <button class="btn-whatsapp" onclick="sendWhatsAppOrder()">
+        <span>💬</span>
+        <span>Comprar y Enviar por WhatsApp</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal PIN Administrador -->
+  <div class="mini-modal" id="pin-modal" role="dialog" aria-label="Acceso Administrador">
+    <h3 class="drawer-title" style="margin-bottom: 6px;">Acceso Admin</h3>
+    <p style="font-size: 12.5px; color: var(--ink-soft); margin-bottom: 14px;">Ingresa el PIN de Beauty Rey (inicial: <strong>2026</strong>)</p>
+    <form onsubmit="verifyAdminPin(event)">
+      <input class="input-field" id="pin-input" type="password" inputmode="numeric" placeholder="••••" style="text-align: center; letter-spacing: 0.35em; font-size: 18px; font-weight: 700; margin-bottom: 10px;" />
+      <p id="pin-error" class="hidden" style="font-size: 12px; color: var(--danger); margin-bottom: 10px; font-weight: 600;">PIN incorrecto. Intenta de nuevo.</p>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn-luxury" style="flex: 1; padding: 10px;" onclick="closePinModal()">Cancelar</button>
+        <button type="submit" class="btn-luxury filled" style="flex: 1; padding: 10px;">Entrar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Confirmación -->
+  <div class="mini-modal" id="confirm-modal" role="dialog" aria-label="Confirmar acción">
+    <h3 class="drawer-title" id="confirm-title" style="font-size: 22px; margin-bottom: 6px;">¿Confirmar?</h3>
+    <p id="confirm-text" style="font-size: 12.5px; color: var(--ink-soft); margin-bottom: 16px;"></p>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn-luxury" style="flex: 1; padding: 10px;" onclick="closeConfirmModal()">Cancelar</button>
+      <button type="button" id="confirm-ok-btn" class="btn-luxury filled" style="flex: 1; padding: 10px;">Confirmar</button>
+    </div>
+  </div>
+
+  <!-- Modal Panel de Administración -->
+  <section class="admin-modal" id="admin-modal" aria-label="Panel de Administración">
+    <div class="drawer-header">
+      <div>
+        <h3 class="drawer-title">Panel Admin • Beauty Rey</h3>
+        <p style="font-size: 12px; color: var(--ink-soft);">Control de stock real, precios, nuevos productos y nube</p>
+      </div>
+      <button class="close-btn" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('inventory', this)">📦 Inventario (65)</button>
+      <button class="admin-tab" onclick="switchAdminTab('product-form', this)">➕ Agregar / Editar</button>
+      <button class="admin-tab" onclick="switchAdminTab('settings', this)">⚙️ Tienda &amp; Enlaces</button>
+      <button class="admin-tab" onclick="switchAdminTab('cloud', this)">☁️ Tiempo Real (Firebase)</button>
+    </div>
+
+    <div class="admin-body">
+      <div id="tab-inventory">
+        <div class="kpi-grid" id="admin-kpis"></div>
+        <div style="margin-bottom: 12px;">
+          <input class="input-field" id="admin-search" placeholder="Filtrar productos en inventario..." oninput="renderAdminInventory()" />
+        </div>
+        <div id="admin-products-list"></div>
+      </div>
+
+      <div id="tab-product-form" class="hidden">
+        <form id="product-form" onsubmit="saveProduct(event)">
+          <input type="hidden" id="edit-product-id" />
+          <div class="form-grid">
+            <div>
+              <label class="field-label">Nombre del producto *</label>
+              <input class="input-field" id="prod-name" required placeholder="Ej. Lip gloss -Max Glow" />
+            </div>
+            <div>
+              <label class="field-label">Categoría *</label>
+              <select class="input-field" id="prod-cat">
+                <option value="Maquillaje">Maquillaje</option>
+                <option value="Skincare">Skincare</option>
+                <option value="Regalos">Regalos</option>
+                <option value="Carteras y Accesorios">Carteras y Accesorios</option>
+                <option value="Cabello">Cabello</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Precio en Dólares ($) *</label>
+              <input class="input-field" id="prod-price" type="number" step="0.01" min="0.1" required placeholder="7.50" />
+            </div>
+            <div>
+              <label class="field-label">Unidades Disponibles (Stock real) *</label>
+              <input class="input-field" id="prod-stock" type="number" min="0" required placeholder="5" />
+            </div>
+          </div>
+
+          <div style="margin-top: 12px;">
+            <label class="field-label">Descripción (se mostrará oculta en la pestañita desplegable)</label>
+            <textarea class="input-field" id="prod-desc" rows="4" placeholder="Tonos disponibles, beneficios, detalles..."></textarea>
+          </div>
+
+          <div class="form-grid" style="margin-top: 12px;">
+            <div>
+              <label class="field-label">URL de foto (opcional)</label>
+              <input class="input-field" id="prod-img-url" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="field-label">O subir foto desde galería / cámara</label>
+              <input class="input-field" id="prod-img-file" type="file" accept="image/*" onchange="handleImageUpload(event)" />
+            </div>
+          </div>
+
+          <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="submit" class="btn-luxury filled">Guardar Producto</button>
+            <button type="button" class="btn-luxury" onclick="resetProductForm()">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="tab-settings" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">WhatsApp de la tienda (código país sin +, ej. 58412...)</label>
+            <input class="input-field" id="cfg-whatsapp" placeholder="584121234567" />
+          </div>
+          <div>
+            <label class="field-label">PIN de acceso al Panel Admin</label>
+            <input class="input-field" id="cfg-pin" placeholder="2026" />
+          </div>
+          <div>
+            <label class="field-label">Tasa BCV manual de respaldo (Bs/$)</label>
+            <input class="input-field" id="cfg-bcv" type="number" step="0.01" />
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn-luxury filled" onclick="saveStoreSettings()">Guardar Configuración</button>
+          <button class="btn-luxury" onclick="fetchBCVRate(true)">🔄 Actualizar BCV Ahora</button>
+          <button class="btn-luxury" onclick="askResetCatalog()">♻️ Restaurar 65 Productos Base</button>
+        </div>
+
+        <div style="margin-top: 22px; padding: 16px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft);">
+          <h4 style="font-family: var(--font-serif); font-size: 21px; margin-bottom: 8px;">Enlaces para Instagram y Administración</h4>
+          <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 12px;">
+            Coloca el enlace <strong>Solo Clientes</strong> en el perfil de <strong>@beauty.reyy</strong> para ocultar el botón de Admin.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-luxury filled" onclick="copyShareLink('cliente')">📋 Copiar Enlace Solo Clientes</button>
+            <button class="btn-luxury" onclick="copyShareLink('admin')">🔐 Copiar Enlace Admin</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-cloud" class="hidden">
+        <div style="padding: 16px; border-radius: 16px; background: var(--bg-ice); border: 1px solid var(--border-soft); margin-bottom: 14px;">
+          <h4 style="font-family: var(--font-serif); font-size: 22px; margin-bottom: 6px;">Sincronización Real en la Nube (Firebase Firestore)</h4>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--ink-soft);">
+            Las fotos reales se cargan desde <code>./imagenes.js</code> sin ocupar espacio en Firestore. Al conectar tu proyecto de <strong>Firebase Firestore</strong>, cualquier cambio de stock, precio o producto nuevo que haga Reynalis se actualiza en vivo para todos sus clientes sin tocar GitHub.<br><br>
+            Pega tu <code>firebaseConfig</code> JSON abajo (o colócalo en <code>DEFAULT_FIREBASE_CONFIG</code> dentro de <code>index.html</code>).
+          </p>
+        </div>
+        <label class="field-label">Firebase Config JSON</label>
+        <textarea class="input-field" id="cfg-firebase" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn-luxury filled" onclick="saveFirebaseConfig()">☁️ Conectar y Sincronizar</button>
+          <button class="btn-luxury" onclick="disconnectFirebase()">Desconectar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN CENTRAL BEAUTY REY (v3.0 — 65 Productos Reales + ./imagenes.js)
+       Si pegas tu firebaseConfig aquí, todos los clientes que entren desde
+       GitHub Pages se sincronizarán en tiempo real automáticamente.
+       ========================================================================= */
+    const DEFAULT_FIREBASE_CONFIG = null;
+
+    const STORAGE_KEYS = {
+      PRODUCTS: 'beauty_rey_products_v3',
+      SETTINGS: 'beauty_rey_settings_v3',
+      CART: 'beauty_rey_cart_v3',
+      FIREBASE: 'beauty_rey_firebase_v3'
+    };
+
+    const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23FFFFFF' stroke='%23BDE4FF' stroke-width='4'/%3E%3Cg transform='rotate(-14 60 60)'%3E%3Cpath d='M60 92 C58 92 56 91 54 89 C38 75 24 62 24 44 C24 31 34 22 46 22 C53 22 58 26 60 32 C62 26 67 22 74 22 C86 22 96 31 96 44 C96 62 82 75 66 89 C64 91 62 92 60 92 Z' fill='%23E8F5FF' stroke='%2338B6FF' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E";
+
+    const FALLBACK_COL_IMAGES = {
+      maq: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80",
+      skin: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=700&q=80",
+      reg: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80",
+      acc: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80"
+    };
+
+    function getCategoryFallbackSvg(category) {
+      const icons = {
+        "Maquillaje": "💄",
+        "Skincare": "🫧",
+        "Regalos": "🎁",
+        "Carteras y Accesorios": "👜",
+        "Cabello": "✨"
+      };
+      const icon = icons[category] || "🩵";
+      return `data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F4FAFF"/><circle cx="200" cy="175" r="78" fill="#E8F5FF" stroke="#BDE4FF" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-size="64">${icon}</text><text x="200" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#1496E6">Beauty ♡ Rey</text><text x="200" y="326" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7C8FA6">${category || 'Catálogo'}</text></svg>`
+      )}`;
+    }
+
+    // Catálogo completo de los 65 productos reales (stock inicial: 5 unidades editables)
+    const DEFAULT_PRODUCTS = [
+      // MAQUILLAJE (30)
+      { id: "br-m01", name: "Contorno en barra -Max Glow", category: "Maquillaje", price: 7.42, stock: 5, desc: "4 tonos disponibles (02, 03, 04, 05).", img: "" },
+      { id: "br-m02", name: "Contorno líquido -Sheglam", category: "Maquillaje", price: 13.00, stock: 5, desc: "Dos tonos disponibles:\n• Maple Syrup\n• Warm Honey\nMatte Contour — Define & Sculpt.", img: "" },
+      { id: "br-m03", name: "Paleta de contorno en polvo -Salome", category: "Maquillaje", price: 10.30, stock: 5, desc: "4 maravillosos tonos ✨", img: "" },
+      { id: "br-m04", name: "Brow lamination -Max Glow", category: "Maquillaje", price: 6.98, stock: 5, desc: "Gel laminador transparente que peina, fija y levanta las cejas para lograr un efecto laminado de salón con acabado natural y duradero.", img: "" },
+      { id: "br-m05", name: "Lápiz para Cejas Brow Shape -Max Glow", category: "Maquillaje", price: 4.99, stock: 5, desc: "Lápiz retráctil de punta ultrafina ideal para definir, rellenar y dar forma natural a las cejas pelo a pelo. Incluye cepillo (spoolie) integrado para difuminar y peinar.\n\nTonos: 2-3-4", img: "" },
+      { id: "br-m06", name: "Stay It Eyebrow Gel -Max Glow", category: "Maquillaje", price: 6.38, stock: 5, desc: "Gel transparente de fijación duradera, diseñado para moldear y mantener el arco de las cejas perfectamente en su lugar durante todo el día.", img: "" },
+      { id: "br-m07", name: "Corrector líquido -Dolce Bella", category: "Maquillaje", price: 7.68, stock: 5, desc: "Todos los tonos disponibles ✅\n1-Carmel\n2-Ivory\n3-Honey\n4-Beige", img: "" },
+      { id: "br-m08", name: "Corrector hidratante -ELF", category: "Maquillaje", price: 21.00, stock: 5, desc: "Original 🇺🇸\nDe los favoritos en el mundo del maquillaje.\n✅ Tres tonos disponibles: Fair Rose, Fair Warm y Fair Beige.", img: "" },
+      { id: "br-m09", name: "Base photofocus -Wet and Wild", category: "Maquillaje", price: 17.99, stock: 5, desc: "Original\n• Mate (Matte): Ideal para pieles mixtas a grasas. Acabado natural que controla el brillo y evita el efecto flashback.\n• Luminosa / Hidratante (Dewy): Ideal para pieles normales a secas, aspecto fresco y jugoso.\nTonos: Cream Beige, Bronze Beige, Classic Beige y Soft Ivory.", img: "" },
+      { id: "br-m10", name: "Limpiador de brochas -Max Glow", category: "Maquillaje", price: 9.50, stock: 5, desc: "60ml\nLimpiador instantáneo en spray diseñado para remover restos de maquillaje e impurezas de tus brochas al instante, sin necesidad de esperar el secado.", img: "" },
+      { id: "br-m11", name: "Rizador de pestañas -Max Glow", category: "Maquillaje", price: 5.00, stock: 5, desc: "Dos tonos disponibles.", img: "" },
+      { id: "br-m12", name: "Brocha para contorneado facial", category: "Maquillaje", price: 4.98, stock: 5, desc: "Ideal para polvos sueltos, bronzer, base", img: "" },
+      { id: "br-m13", name: "Kit Christmas Ultimate Glow", category: "Maquillaje", price: 15.00, stock: 5, desc: "Set de maquillaje edición navideña de 3 piezas coordinadas: rubor con iluminador (Highlight Blush), tinta de labios (Lip Tint) y máscara de pestañas en linda caja de regalo.", img: "" },
+      { id: "br-m14", name: "Set Holiday Glam (Sombras + Gloss Rojo)", category: "Maquillaje", price: 15.00, stock: 5, desc: "01- Sombras + gloss rojo\n02- Sombras + gloss tornasol", img: "" },
+      { id: "br-m15", name: "Calendario de Adviento x 12 días -Max Glow", category: "Maquillaje", price: 53.00, stock: 5, desc: "💸 $45 (divisas) | $53,00 (tasa BCV)\nExclusivo calendario de adviento en presentación de bolsa de regalo de lujo con 12 sorpresas de maquillaje.", img: "" },
+      { id: "br-m16", name: "Lip gloss -Max Glow", category: "Maquillaje", price: 4.95, stock: 5, desc: "Tonos:\n✨ Poppy ✨ Claret ✨ Maroon ✨ Cinnamon ✨ Syrup ✨ Cocoa\nBrillo labial con efecto voluminizador y acabado cristalino jugoso.", img: "" },
+      { id: "br-m17", name: "Labial Silky Matte -Salome", category: "Maquillaje", price: 8.55, stock: 5, desc: "6 tonos disponibles 💋", img: "" },
+      { id: "br-m18", name: "Tinta y blush -ELF", category: "Maquillaje", price: 20.38, stock: 5, desc: "Original 🇺🇸\nUna tinta/ rubor multiusos con textura hidratante y acuosa transparente y duradera. TIENE DEMASIADA DURABILIDAD", img: "" },
+      { id: "br-m19", name: "Delineador líquido -Max Glow", category: "Maquillaje", price: 5.10, stock: 5, desc: "Alta durabilidad", img: "" },
+      { id: "br-m20", name: "Pestañina false lash effect", category: "Maquillaje", price: 6.45, stock: 5, desc: "Cepillo de punta circular perfecto para obtener pestañas más largas, voluminosas y dramáticas. A prueba de agua 💦", img: "" },
+      { id: "br-m21", name: "Pestañina big eyes 💗 -Dolce Bella", category: "Maquillaje", price: 6.42, stock: 5, desc: "Alcanza hasta las pestañas más finas, ofrece volumen y definición en una sola pasada. Resistente al agua.", img: "" },
+      { id: "br-m22", name: "Iluminador en polvo -Max Glow", category: "Maquillaje", price: 6.99, stock: 5, desc: "Iluminador compacto en polvo de textura horneada y alta pigmentación que aporta un destello radiante y luminoso.", img: "" },
+      { id: "br-m23", name: "Iluminador bling bling -Max Glow", category: "Maquillaje", price: 9.10, stock: 5, desc: "Tonos: 01-02-03\nIluminador con atomizador tipo puff ideal para dar brillo sutil y glamuroso en cuerpo y cabello.", img: "" },
+      { id: "br-m24", name: "Polvo suelto -Max Glow", category: "Maquillaje", price: 7.22, stock: 5, desc: "Tonos: 01-02-03\nPolvo suelto ultrafino ideal para sellar y matificar el maquillaje con acabado suave y aterciopelado.", img: "" },
+      { id: "br-m25", name: "Fijador matte en spray -Max Glow", category: "Maquillaje", price: 11.00, stock: 5, desc: "Spray sellador de fórmula ligera y acabado mate que controla el brillo y prolonga la duración del maquillaje.", img: "" },
+      { id: "br-m26", name: "Fijador de maquillaje -Dolce Bella", category: "Maquillaje", price: 9.62, stock: 5, desc: "Sella tu maquillaje con fórmula ligera y resistente, libre de aceites y parabenos, con extractos de plantas.", img: "" },
+      { id: "br-m27", name: "Primer -ELF", category: "Maquillaje", price: 23.99, stock: 5, desc: "Original 🇺🇸\nPrebase facial en gel con ácido hialurónico que suaviza e hidrata la piel mientras agarra el maquillaje todo el día. No comedogénico, 100% vegano y cruelty-free.", img: "" },
+      { id: "br-m28", name: "Blush compacto -Salome", category: "Maquillaje", price: 7.20, stock: 5, desc: "Dos tonos disponibles ✨\nVersátil: úsalo como rubor, sombra de ojos o labial con lipgloss 💋", img: "" },
+      { id: "br-m29", name: "Rubor líquido cremoso -Dolce Bella", category: "Maquillaje", price: 11.26, stock: 5, desc: "Tono: Aurora\nIdeal para labios y mejillas. Textura ligera, hidratación intensa con aceite de jojoba y almendras dulces. Vegano y cruelty-free.", img: "" },
+      { id: "br-m30", name: "Rubor en barra -Salome", category: "Maquillaje", price: 8.18, stock: 5, desc: "Tres tonos disponibles 💋\nVersatile Blush Stick de alta pigmentación, fórmula hidratante y acabado jugoso y luminoso.", img: "" },
+
+      // SKINCARE (18)
+      { id: "br-s01", name: "Antibacteriales ✨", category: "Skincare", price: 8.00, stock: 5, desc: "Original — 40ml (Serendipity 3 Butter Chiffon Scent Hand Sanitizer).", img: "" },
+      { id: "br-s02", name: "Mascarilla con Colágeno -Bioaqua", category: "Skincare", price: 2.10, stock: 5, desc: "Mascarilla hidratante profunda con colágeno. Antiarrugas, reafirmante, nutrición y reparación.", img: "" },
+      { id: "br-s03", name: "Mascarillas faciales -Bioaqua / Sadoer", category: "Skincare", price: 1.50, stock: 5, desc: "Variedad: Resurrection Grass, Strawberry, Freshen Orange, Vitamin C, Pomegranate, Turmeric y Green Tea.", img: "" },
+      { id: "br-s04", name: "Gel aloe Vera -Bioaqua", category: "Skincare", price: 7.16, stock: 5, desc: "✅ Hidrata profundamente sin sensación grasa\n✅ Calma irritaciones\n✅ Reduce rojeces\n✅ Acelera cicatrización\n✅ Refresca y desinflama. Ideal para todo tipo de piel.", img: "" },
+      { id: "br-s05", name: "Crema hidratante rosas y ácido hialurónico-Bioaqua", category: "Skincare", price: 7.86, stock: 5, desc: "Tratamiento facial hidratante y rejuvenecedor con ácido hialurónico y extracto de rosas 💖", img: "" },
+      { id: "br-s06", name: "Crema hidratante W/ Niacinamida -Sadoer", category: "Skincare", price: 4.90, stock: 5, desc: "Tratamiento rejuvenecedor que mejora la elasticidad y reduce manchas. Textura ligera con aroma a durazno.", img: "" },
+      { id: "br-s07", name: "Bálsamo limpiador desmaquillante -Salome", category: "Skincare", price: 14.00, stock: 5, desc: "100 gramos. Limpiador facial en bálsamo que disuelve el maquillaje al instante mientras hidrata la barrera de tu piel.", img: "" },
+      { id: "br-s08", name: "Toallitas desmaquillantes -Bioaqua", category: "Skincare", price: 3.10, stock: 5, desc: "🩵 Desmaquilla con suavidad y eficacia sin irritar la piel. Tejido ultra suave con frescura única.", img: "" },
+      { id: "br-s09", name: "Parches antiacné masculinos -Bioaqua", category: "Skincare", price: 4.00, stock: 5, desc: "Cuidado intensivo hidrocoloide, resistente al sudor y al agua. Trae 36 parches discretos uso día y noche.", img: "" },
+      { id: "br-s10", name: "Jabón Facial Men -Sadoer", category: "Skincare", price: 5.98, stock: 5, desc: "Con ácido salicílico y centella asiática. Limpia profundamente, controla grasa y limpia poros.", img: "" },
+      { id: "br-s11", name: "Hidratante Men -Sadoer", category: "Skincare", price: 2.50, stock: 5, desc: "Con vitamina E", img: "" },
+      { id: "br-s12", name: "Jabón facial Rosas y ácido Hialurónico-Bioaqua", category: "Skincare", price: 8.40, stock: 5, desc: "Limpiador facial de rosa y 98% ácido hialurónico que limpia y refresca sin resecar 🩷💙", img: "" },
+      { id: "br-s13", name: "Jabón facial ácido salicilico -Bioaqua", category: "Skincare", price: 8.50, stock: 5, desc: "Exfoliante que penetra los poros, elimina grasa y previene brotes de acné. Regula sebo y mejora la textura 💚", img: "" },
+      { id: "br-s14", name: "Jabón facial centella asiática-Bioaqua", category: "Skincare", price: 7.40, stock: 5, desc: "Fórmula suave que limpia, calma irritaciones, estimula colágeno y controla grasa. Ideal para pieles con acné 💚", img: "" },
+      { id: "br-s15", name: "Magnesium en gomitas -Wholesome Health", category: "Skincare", price: 21.98, stock: 5, desc: "Original — 60 gomitas sabor frutos rojos. Promueve relajación, salud muscular, ánimo y enfoque.", img: "" },
+      { id: "br-s16", name: "Parches hidratantes para los ojos -Sadoer", category: "Skincare", price: 1.10, stock: 5, desc: "Parches de hidrogel con ácido hialurónico para hidratar el contorno, refrescar la mirada y suavizar líneas finas.", img: "" },
+      { id: "br-s17", name: "Parches para el acné ⭐", category: "Skincare", price: 3.50, stock: 5, desc: "Ácido salicílico + esencia de té", img: "" },
+      { id: "br-s18", name: "Parche antiacné Ácido Tranexamico-Bioaqua", category: "Skincare", price: 3.00, stock: 5, desc: "Tratamientos hidrocoloides para proteger brotes, absorber impurezas y prevenir marcas oscuras post-imperfecciones 🩷", img: "" },
+
+      // REGALOS (5)
+      { id: "br-r01", name: "Gift card -Beauty Rey", category: "Regalos", price: 10.00, stock: 5, desc: "Solicita tu gift card con el monto de tu preferencia ✨ disponible digital e impresa. (Monto referencial $10,00).", img: "" },
+      { id: "br-r02", name: "Arreglos personalizados", category: "Regalos", price: 15.00, stock: 5, desc: "SOMOS TUS CÓMPLICES 🧚‍♀️✅\n🟢 Ramos a partir de $15,00\n🟣 Flores a partir de $15,00\n🟡 Caja de corazones a partir de $20,00\nTODO BAJO PEDIDO (mínimo una semana, 55% para realizar).", img: "" },
+      { id: "br-r03", name: "Portaretratos", category: "Regalos", price: 9.50, stock: 5, desc: "Impresos en papel fotográfico, diseño personalizado.\n• Pequeños (10x15cm): $9,50\n• Medianos (13x18cm): $13,99\n• Grandes (20x25cm): $15,99\nExtras: Luces $2,00. BAJO PEDIDO (50% inicial).", img: "" },
+      { id: "br-r04", name: "Lámpara de proyección de Atardecer", category: "Regalos", price: 12.00, stock: 5, desc: "💘💘💘💘 Medidas aprox.: 7cm x 9cm con cable USB.", img: "" },
+      { id: "br-r05", name: "Vasos vineros", category: "Regalos", price: 12.60, stock: 5, desc: "Vasos vineros térmicos con tapa en colores rojo, morado, negro, azul y rosado.", img: "" },
+
+      // CARTERAS Y ACCESORIOS (9)
+      { id: "br-a01", name: "Cadena dije flor", category: "Carteras y Accesorios", price: 9.50, stock: 5, desc: "Acero inoxidable", img: "" },
+      { id: "br-a02", name: "Zarcillos tipo topo", category: "Carteras y Accesorios", price: 3.00, stock: 5, desc: "Acero inoxidable. Disponible en plateado y dorado.", img: "" },
+      { id: "br-a03", name: "Anillos pack de tres 💛", category: "Carteras y Accesorios", price: 10.99, stock: 5, desc: "Pack de tres anillos. Disponible en tricolor (Size 17) y dorado (Size 18).", img: "" },
+      { id: "br-a04", name: "Silver Cloud -Beauty Rey Bag", category: "Carteras y Accesorios", price: 15.60, stock: 5, desc: "Cartera modelo Silver Cloud del catálogo Beauty Rey Bag.", img: "" },
+      { id: "br-a05", name: "Bow Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 16.90, stock: 5, desc: "Cartera modelo Bow Bag con lazo del catálogo Beauty Rey Bag.", img: "" },
+      { id: "br-a06", name: "Perlas Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 17.64, stock: 5, desc: "Cartera modelo Perlas Bag negra con detalle de perlas.", img: "" },
+      { id: "br-a07", name: "Fashion Bag -Beauty Rey Bag", category: "Carteras y Accesorios", price: 19.52, stock: 5, desc: "Cartera modelo Fashion Bag negra con cadena.", img: "" },
+      { id: "br-a08", name: "Cuadros Celeste/Blanco -Beauty Rey Bag", category: "Carteras y Accesorios", price: 18.90, stock: 5, desc: "Cartera modelo Cuadros en tonos celeste y blanco.", img: "" },
+      { id: "br-a09", name: "Cuadros Negro/Denim -Beauty Rey Bag", category: "Carteras y Accesorios", price: 18.90, stock: 5, desc: "Cartera modelo Cuadros en tonos negro y denim.", img: "" },
+
+      // CABELLO (3)
+      { id: "br-c01", name: "Cápsulas para cabello -Kiss beauty", category: "Cabello", price: 5.70, stock: 5, desc: "• Brilliant Shine (Amarillas): Brillo espejo para cabellos opacos.\n• Hair Growth (Rosadas): Fortalecer y estimular crecimiento.\n• Hair Vitality (Naranjas): Devolver brillo y fuerza a cabellos quebradizos.", img: "" },
+      { id: "br-c02", name: "Lovia Hair Color: Tono 6/88 Rojo Cereza", category: "Cabello", price: 3.00, stock: 5, desc: "❤️ Máxima Intensidad ❤️ 100% Cobertura de Canas ❤️ Brillo de Espejo ❤️ Calidad Profesional Lovia.", img: "" },
+      { id: "br-c03", name: "Peines", category: "Cabello", price: 1.50, stock: 5, desc: "Peines Retro Style disponibles en azul, negro y rosado.", img: "" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      whatsapp: '584120000000',
+      pin: '2026',
+      bcvRate: 948.97,
+      bcvUpdatedAt: ''
+    };
+
+    let products = [];
+    let settings = { ...DEFAULT_SETTINGS };
+    let cart = {};
+    let activeCategory = 'Todos';
+    let galleryIndex = {};
+    let uploadedImgBase64 = '';
+    let firestoreApi = null;
+    let isCloudConnected = false;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isClientOnlyMode = urlParams.get('cliente') === '1' || urlParams.get('modo') === 'tienda';
+    const isDirectAdminMode = urlParams.get('admin') === '1';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Cargar logo y portadas desde ./imagenes.js (con respaldo automático si se ve aislado)
+      document.getElementById('navbar-logo').src = window.BEAUTY_REY_LOGO || FALLBACK_LOGO_SVG;
+      const colImgs = window.BEAUTY_REY_COL_IMAGES || FALLBACK_COL_IMAGES;
+      document.getElementById('col-img-maq').src = colImgs.maq || FALLBACK_COL_IMAGES.maq;
+      document.getElementById('col-img-skin').src = colImgs.skin || FALLBACK_COL_IMAGES.skin;
+      document.getElementById('col-img-reg').src = colImgs.reg || FALLBACK_COL_IMAGES.reg;
+      document.getElementById('col-img-acc').src = colImgs.acc || FALLBACK_COL_IMAGES.acc;
+
+      loadLocalState();
+      if (isClientOnlyMode) {
+        document.getElementById('btn-open-admin').classList.add('hidden');
+      }
+
+      renderCategories();
+      renderCatalog(true);
+      updateCartUI();
+      initSparkles();
+      initGSAPAnimations();
+      registerPWA();
+
+      await fetchBCVRate(false);
+      await initFirebaseIfConfigured();
+
+      if (isDirectAdminMode && !isClientOnlyMode) {
+        setTimeout(() => openPinModal(), 450);
+      }
+    });
+
+    function getProductImages(p) {
+      if (p.img && p.img.trim()) return [p.img];
+      if (window.BEAUTY_REY_IMAGES && Array.isArray(window.BEAUTY_REY_IMAGES[p.id]) && window.BEAUTY_REY_IMAGES[p.id].length) {
+        return window.BEAUTY_REY_IMAGES[p.id];
+      }
+      return [getCategoryFallbackSvg(p.category)];
+    }
+
+    function loadLocalState() {
+      try {
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS));
+        products = Array.isArray(p) && p.length ? p : structuredClone(DEFAULT_PRODUCTS);
+      } catch {
+        products = structuredClone(DEFAULT_PRODUCTS);
+      }
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS));
+        settings = { ...DEFAULT_SETTINGS, ...(s || {}) };
+      } catch {
+        settings = { ...DEFAULT_SETTINGS };
+      }
+      try {
+        cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || {};
+      } catch {
+        cart = {};
+      }
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      } catch (e) {
+        console.warn('Error guardando en localStorage:', e);
+      }
+    }
+
+    // ==================== TASA BCV EN VIVO ====================
+    async function fetchBCVRate(showNotification = false) {
+      const endpoints = [
+        async () => {
+          const r = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { cache: 'no-store' });
+          const d = await r.json();
+          return Number(d.promedio || d.venta || d.precio);
+        },
+        async () => {
+          const r = await fetch('https://pydolarve.org/api/v1/dollar?page=bcv', { cache: 'no-store' });
+          const d = await r.json();
+          return Number(d?.monitors?.usd?.price);
+        }
+      ];
+
+      for (const fn of endpoints) {
+        try {
+          const val = await fn();
+          if (val && !isNaN(val) && val > 1) {
+            settings.bcvRate = Number(val.toFixed(2));
+            settings.bcvUpdatedAt = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+            persistLocalState();
+            updateBCVDisplay();
+            renderCatalog(false);
+            updateCartUI();
+            if (showNotification) showToast(`Tasa BCV actualizada: Bs. ${formatBs(settings.bcvRate)}`);
+            return;
+          }
+        } catch (e) {}
+      }
+      updateBCVDisplay();
+      if (showNotification) showToast('Usando tasa BCV de respaldo');
+    }
+
+    function updateBCVDisplay() {
+      const txt = `Bs. ${formatBs(settings.bcvRate)}`;
+      document.getElementById('bcv-rate-nav').textContent = txt;
+      document.getElementById('bcv-rate-inline').textContent = `${txt} / $`;
+      document.getElementById('cart-bcv-rate').textContent = `${txt} / $`;
+    }
+
+    function formatBs(num) {
+      return Number(num || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // ==================== GSAP + SCROLLTRIGGER ====================
+    function initGSAPAnimations() {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
+
+      gsap.to('#scroll-progress', {
+        width: '100%', ease: 'none',
+        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.2 }
+      });
+
+      gsap.from('.hero-anim', {
+        y: 30, opacity: 0, duration: 0.95, stagger: 0.12, ease: 'power3.out'
+      });
+
+      const centerpieceTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#inicio', start: 'top top', endTrigger: '#colecciones', end: 'top center', scrub: 1.1
+        }
+      });
+
+      centerpieceTl
+        .to('#hero-centerpiece', { scale: 1.3, y: -24, rotation: 10, opacity: 0.9, ease: 'none' }, 0)
+        .to('#ring-outer', { rotation: 60, scale: 1.12, ease: 'none' }, 0)
+        .to('#ring-inner', { rotation: -80, scale: 0.9, ease: 'none' }, 0)
+        .to('#hero-centerpiece', { scale: 1.6, opacity: 0.1, y: -80, ease: 'none' }, 0.72);
+
+      gsap.utils.toArray('.story-reveal-left').forEach((el) => {
+        gsap.from(el, {
+          x: -44, y: 34, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 86%', end: 'top 48%', scrub: 0.85 }
+        });
+      });
+
+      gsap.utils.toArray('.story-reveal-right').forEach((el) => {
+        gsap.from(el, {
+          x: 44, y: 34, scale: 0.94, opacity: 0, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 86%', end: 'top 48%', scrub: 0.85 }
+        });
+      });
+
+      gsap.to('#marquee-track', {
+        xPercent: -30, ease: 'none',
+        scrollTrigger: { trigger: '.marquee-wrap', start: 'top bottom', end: 'bottom top', scrub: 0.8 }
+      });
+
+      gsap.from('.col-anim', {
+        y: 48, scale: 0.9, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out',
+        scrollTrigger: { trigger: '.collections-grid', start: 'top 84%', toggleActions: 'play none none reverse' }
+      });
+    }
+
+    function animateProductCardsOnScroll() {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      const cards = gsap.utils.toArray('.product-card');
+      if (!cards.length) return;
+
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.vars && st.vars.id === 'product-batch') st.kill();
+      });
+
+      gsap.set(cards, { opacity: 0, y: 34, scale: 0.92 });
+      ScrollTrigger.batch(cards, {
+        id: 'product-batch',
+        start: 'top 92%',
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            opacity: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.05, ease: 'power3.out', overwrite: true
+          });
+        },
+        once: true
+      });
+      ScrollTrigger.refresh();
+    }
+
+    // ==================== PARTÍCULAS CELESTES ====================
+    function initSparkles() {
+      const canvas = document.getElementById('sparkles-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const dots = Array.from({ length: 34 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * 2.2 + 0.8,
+        vy: Math.random() * 0.00022 + 0.00007,
+        alpha: Math.random() * 0.45 + 0.18
+      }));
+
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const d of dots) {
+          d.y -= d.vy;
+          if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+          ctx.beginPath();
+          ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(56, 182, 255, ${d.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ==================== CATÁLOGO, PESTAÑITA Y MINI GALERÍA ====================
+    function renderCategories() {
+      const cats = ['Todos', ...new Set(products.map((p) => p.category))];
+      const container = document.getElementById('category-pills');
+      container.innerHTML = cats.map((cat) => `
+        <button class="cat-pill ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderCatalog(true);
+    }
+
+    function filterByCollection(cat) {
+      setCategory(cat);
+      document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleDesc(btn) {
+      const acc = btn.closest('.desc-accordion');
+      const isOpen = acc.classList.toggle('open');
+      btn.querySelector('.desc-label').textContent = isOpen ? 'Ocultar descripción' : 'Ver descripción';
+    }
+
+    function stepGallery(event, pid, delta) {
+      event.stopPropagation();
+      const prod = products.find((p) => p.id === pid);
+      if (!prod) return;
+      const imgs = getProductImages(prod);
+      const cur = galleryIndex[pid] || 0;
+      const next = (cur + delta + imgs.length) % imgs.length;
+      setGallerySlide(event, pid, next);
+    }
+
+    function setGallerySlide(event, pid, index) {
+      event.stopPropagation();
+      const prod = products.find((p) => p.id === pid);
+      if (!prod) return;
+      const imgs = getProductImages(prod);
+      galleryIndex[pid] = index;
+      const imgEl = document.getElementById(`img-${pid}`);
+      if (imgEl) imgEl.src = imgs[index];
+      const dots = document.querySelectorAll(`[data-dots="${pid}"] .gallery-dot`);
+      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    }
+
+    function openLightbox(pid) {
+      const prod = products.find((p) => p.id === pid);
+      if (!prod) return;
+      const imgs = getProductImages(prod);
+      const idx = galleryIndex[pid] || 0;
+      document.getElementById('lightbox-img').src = imgs[idx];
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    function renderCatalog(reAnimate = true) {
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const matchCat = activeCategory === 'Todos' || p.category === activeCategory;
+        const matchText = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      const totalUnits = products.reduce((sum, p) => sum + Math.max(0, Number(p.stock || 0)), 0);
+      document.getElementById('metric-products').textContent = products.length;
+      document.getElementById('metric-units').textContent = totalUnits;
+      document.getElementById('catalog-count-label').textContent = `Mostrando ${filtered.length} de ${products.length} productos`;
+
+      const grid = document.getElementById('products-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 18px; color:var(--ink-soft);">No encontramos productos con esa búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const stock = Number(p.stock || 0);
+        const inCart = Number(cart[p.id] || 0);
+        const bsPrice = Number(p.price) * Number(settings.bcvRate);
+        const stockClass = stock === 0 ? 'zero' : stock <= 2 ? 'low' : 'ok';
+        const stockText = stock === 0 ? 'Agotado' : `Disp: ${stock}`;
+        const canAdd = stock > 0 && inCart < stock;
+        const imgs = getProductImages(p);
+        const curIdx = Math.min(galleryIndex[p.id] || 0, imgs.length - 1);
+
+        const galleryControls = imgs.length > 1 ? `
+          <div class="gallery-nav" onclick="event.stopPropagation()">
+            <button class="gallery-arrow" onclick="stepGallery(event, '${p.id}', -1)" aria-label="Foto anterior">‹</button>
+            <div class="gallery-dots" data-dots="${p.id}">
+              ${imgs.map((_, i) => `<button class="gallery-dot ${i === curIdx ? 'active' : ''}" onclick="setGallerySlide(event, '${p.id}', ${i})" aria-label="Foto ${i+1}"></button>`).join('')}
+            </div>
+            <button class="gallery-arrow" onclick="stepGallery(event, '${p.id}', 1)" aria-label="Foto siguiente">›</button>
+          </div>
+        ` : '';
+
+        return `
+          <article class="product-card ${stock === 0 ? 'out-of-stock' : ''}">
+            <div class="product-img-wrap" onclick="openLightbox('${p.id}')" title="Toca para ampliar">
+              <img id="img-${p.id}" src="${imgs[curIdx]}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="handleImgError(this, '${escapeHtml(p.category)}')" />
+              <div class="product-badges">
+                <span class="badge-cat">${escapeHtml(p.category)}</span>
+                <span class="badge-stock ${stockClass}">${stockText}</span>
+              </div>
+              ${galleryControls}
+            </div>
+            <div class="product-body">
+              <h3 class="product-name">${escapeHtml(p.name)}</h3>
+
+              ${p.desc ? `
+              <div class="desc-accordion">
+                <button type="button" class="desc-toggle-btn" onclick="toggleDesc(this)">
+                  <span class="desc-label">Ver descripción</span>
+                  <span class="desc-chevron">▾</span>
+                </button>
+                <div class="desc-content">${escapeHtml(p.desc)}</div>
+              </div>
+              ` : ''}
+
+              <div class="price-row">
+                <span class="price-usd">$${Number(p.price).toFixed(2)}</span>
+                <span class="price-bs">Bs. ${formatBs(bsPrice)}</span>
+              </div>
+
+              <button class="add-btn" ${canAdd ? '' : 'disabled'} onclick="addToCart('${p.id}')">
+                ${stock === 0 ? 'Agotado' : inCart >= stock ? `Máximo (${inCart})` : inCart > 0 ? `+ Otro (${inCart} en carrito)` : '+ Agregar al Carrito'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (reAnimate) animateProductCardsOnScroll();
+    }
+
+    // ==================== CARRITO Y WHATSAPP ====================
+    function addToCart(productId) {
+      const prod = products.find((p) => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+      const current = Number(cart[productId] || 0);
+      if (current >= prod.stock) {
+        showToast(`Solo quedan ${prod.stock} unidades disponibles`);
+        return;
+      }
+      cart[productId] = current + 1;
+      persistLocalState();
+      renderCatalog(false);
+      updateCartUI();
+      showToast(`Añadido: ${prod.name}`);
+    }
+
+    function changeCartQty(productId, delta) {
+      const prod = products.find((p) => p.id === productId);
+      if (!prod) return;
+      const next = Number(cart[productId] || 0) + delta;
+      if (next <= 0) delete cart[productId];
+      else if (next > prod.stock) { showToast(`Stock máximo: ${prod.stock}`); return; }
+      else cart[productId] = next;
+      persistLocalState();
+      renderCatalog(false);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const entries = Object.entries(cart)
+        .map(([id, qty]) => ({ prod: products.find((p) => p.id === id), qty: Number(qty) }))
+        .filter((x) => x.prod && x.qty > 0);
+
+      let totalQty = 0, totalUsd = 0;
+      const container = document.getElementById('cart-items-container');
+
+      if (!entries.length) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:56px 18px; color:var(--ink-soft);">
+            <div style="font-size:38px; margin-bottom:10px;">🛍️</div>
+            <p>Tu carrito está vacío.<br>Agrega tus favoritos de Beauty Rey.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = entries.map(({ prod, qty }) => {
+          const validQty = Math.min(qty, prod.stock);
+          totalQty += validQty;
+          totalUsd += validQty * Number(prod.price);
+          const itemBs = validQty * Number(prod.price) * Number(settings.bcvRate);
+          const thumb = getProductImages(prod)[0];
+          return `
+            <div class="cart-item">
+              <img src="${thumb}" alt="${escapeHtml(prod.name)}" onerror="handleImgError(this, '${escapeHtml(prod.category)}')" />
+              <div class="cart-item-info">
+                <div class="cart-item-name">${escapeHtml(prod.name)}</div>
+                <div class="cart-item-price">$${(validQty * prod.price).toFixed(2)} • Bs. ${formatBs(itemBs)}</div>
+                <div class="qty-controls">
+                  <button onclick="changeCartQty('${prod.id}', -1)">−</button>
+                  <span>${validQty}</span>
+                  <button onclick="changeCartQty('${prod.id}', 1)">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const totalBs = totalUsd * Number(settings.bcvRate);
+      document.getElementById('cart-badge').textContent = totalQty;
+      document.getElementById('cart-total-usd').textContent = `$${totalUsd.toFixed(2)}`;
+      document.getElementById('cart-total-bs').textContent = `Bs. ${formatBs(totalBs)}`;
+      document.getElementById('floating-cart-summary').textContent = `🛍️ ${totalQty} ${totalQty === 1 ? 'producto' : 'productos'} • $${totalUsd.toFixed(2)}`;
+      document.getElementById('floating-cart-bar').classList.toggle('visible', totalQty > 0);
+    }
+
+    function sendWhatsAppOrder() {
+      const entries = Object.entries(cart)
+        .map(([id, qty]) => ({ prod: products.find((p) => p.id === id), qty: Number(qty) }))
+        .filter((x) => x.prod && x.qty > 0);
+
+      if (!entries.length) { showToast('Agrega al menos un producto'); return; }
+      const name = document.getElementById('customer-name').value.trim();
+      if (!name) {
+        showToast('Escribe tu nombre para enviar el pedido');
+        document.getElementById('customer-name').focus();
+        return;
+      }
+
+      const delivery = document.getElementById('delivery-type').value;
+      const note = document.getElementById('customer-note').value.trim();
+      let totalUsd = 0;
+
+      const lines = [
+        '🩵 *NUEVO PEDIDO — BEAUTY REY* 🩵',
+        `👤 *Cliente:* ${name}`,
+        `📦 *Entrega:* ${delivery}`,
+        note ? `📝 *Nota:* ${note}` : null,
+        '',
+        '*Productos solicitados:*'
+      ].filter(Boolean);
+
+      entries.forEach(({ prod, qty }, idx) => {
+        const subUsd = qty * Number(prod.price);
+        const subBs = subUsd * Number(settings.bcvRate);
+        totalUsd += subUsd;
+        lines.push(`${idx + 1}. *${prod.name}*`);
+        lines.push(`   Cant: ${qty} × $${Number(prod.price).toFixed(2)} = *$${subUsd.toFixed(2)}* (Bs. ${formatBs(subBs)})`);
+        if (prod.img && prod.img.startsWith('http')) {
+          lines.push(`   🖼️ Foto: ${prod.img}`);
+        }
+      });
+
+      const totalBs = totalUsd * Number(settings.bcvRate);
+      lines.push('');
+      lines.push(`💱 *Tasa BCV:* Bs. ${formatBs(settings.bcvRate)}`);
+      lines.push(`💵 *TOTAL USD:* $${totalUsd.toFixed(2)}`);
+      lines.push(`🇻🇪 *TOTAL BS:* Bs. ${formatBs(totalBs)}`);
+      lines.push('');
+      lines.push('Enviado desde el catálogo online de *Beauty Rey* 🩵');
+
+      const phone = String(settings.whatsapp || '').replace(/[^0-9]/g, '');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cart-drawer').classList.toggle('open', open);
+      document.getElementById('overlay').classList.toggle('open', open);
+    }
+
+    // ==================== PANEL DE ADMINISTRACIÓN & MODALES ====================
+    function openPinModal() {
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-modal').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+      setTimeout(() => document.getElementById('pin-input').focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      if (document.getElementById('pin-input').value.trim() === String(settings.pin)) {
+        document.getElementById('pin-modal').classList.remove('open');
+        openAdmin();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    function openAdmin() {
+      document.getElementById('admin-modal').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+      renderAdminInventory();
+      populateSettingsForm();
+    }
+
+    function closeAdmin() {
+      document.getElementById('admin-modal').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      document.getElementById('confirm-modal').classList.add('open');
+      document.getElementById('confirm-ok-btn').onclick = async () => {
+        closeConfirmModal();
+        await onConfirm();
+      };
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    function closeAllModals() {
+      toggleCart(false);
+      closePinModal();
+      closeConfirmModal();
+      closeAdmin();
+    }
+
+    function switchAdminTab(tabId, btn) {
+      ['inventory', 'product-form', 'settings', 'cloud'].forEach((id) => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+      });
+      document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function renderAdminInventory() {
+      const totalUnits = products.reduce((a, p) => a + Number(p.stock || 0), 0);
+      const outCount = products.filter((p) => Number(p.stock || 0) === 0).length;
+      const totalValueUsd = products.reduce((a, p) => a + (Number(p.price || 0) * Number(p.stock || 0)), 0);
+
+      document.getElementById('admin-kpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Productos</div><div class="kpi-val">${products.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Stock Total</div><div class="kpi-val">${totalUnits}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Agotados</div><div class="kpi-val" style="color:var(--danger)">${outCount}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Valor Stock</div><div class="kpi-val" style="color:var(--success)">$${totalValueUsd.toFixed(0)}</div></div>
+      `;
+
+      const aq = (document.getElementById('admin-search')?.value || '').trim().toLowerCase();
+      const list = products.filter((p) => !aq || p.name.toLowerCase().includes(aq) || p.category.toLowerCase().includes(aq));
+
+      document.getElementById('admin-products-list').innerHTML = list.map((p) => `
+        <div class="admin-row">
+          <img src="${getProductImages(p)[0]}" alt="" onerror="handleImgError(this, '${escapeHtml(p.category)}')" />
+          <div>
+            <div style="font-weight:700; font-size:13.5px;">${escapeHtml(p.name)}</div>
+            <div style="font-size:11.5px; color:var(--ink-soft);">${escapeHtml(p.category)} • $${Number(p.price).toFixed(2)} (Bs. ${formatBs(p.price * settings.bcvRate)})</div>
+          </div>
+          <div class="qty-controls">
+            <button onclick="adjustStock('${p.id}', -1)">−</button>
+            <span style="min-width:24px; text-align:center; font-weight:700;">${p.stock}</span>
+            <button onclick="adjustStock('${p.id}', 1)">+</button>
+          </div>
+          <button class="icon-btn" onclick="editProduct('${p.id}')">✏️ Editar</button>
+          <button class="icon-btn" style="color:var(--danger)" onclick="askDeleteProduct('${p.id}')">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    async function adjustStock(id, delta) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      p.stock = Math.max(0, Number(p.stock || 0) + delta);
+      await saveAllData();
+      renderAdminInventory();
+      renderCatalog(false);
+      updateCartUI();
+    }
+
+    function editProduct(id) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-product-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-cat').value = p.category;
+      document.getElementById('prod-price').value = p.price;
+      document.getElementById('prod-stock').value = p.stock;
+      document.getElementById('prod-desc').value = p.desc || '';
+      document.getElementById('prod-img-url').value = p.img && p.img.startsWith('http') ? p.img : '';
+      uploadedImgBase64 = p.img && p.img.startsWith('data:') ? p.img : '';
+      switchAdminTab('product-form', document.querySelectorAll('.admin-tab')[1]);
+    }
+
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-product-id').value = '';
+      uploadedImgBase64 = '';
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 460;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedImgBase64 = canvas.toDataURL('image/webp', 0.74);
+          showToast('Foto optimizada lista para guardar');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-product-id').value || ('br-' + Date.now());
+      const imgUrl = document.getElementById('prod-img-url').value.trim();
+      const existing = products.find((x) => x.id === id);
+
+      const obj = {
+        id,
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-cat').value,
+        price: Number(document.getElementById('prod-price').value),
+        stock: Number(document.getElementById('prod-stock').value),
+        desc: document.getElementById('prod-desc').value.trim(),
+        img: uploadedImgBase64 || imgUrl || existing?.img || ''
+      };
+
+      const idx = products.findIndex((x) => x.id === id);
+      if (idx >= 0) products[idx] = obj;
+      else products.unshift(obj);
+
+      await saveAllData();
+      resetProductForm();
+      renderCategories();
+      renderCatalog(false);
+      renderAdminInventory();
+      switchAdminTab('inventory', document.querySelectorAll('.admin-tab')[0]);
+      showToast('Producto guardado');
+    }
+
+    function askDeleteProduct(id) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      openConfirmModal('¿Eliminar producto?', `Se quitará "${p.name}" del catálogo.`, async () => {
+        products = products.filter((x) => x.id !== id);
+        delete cart[id];
+        await saveAllData();
+        renderCategories();
+        renderCatalog(false);
+        renderAdminInventory();
+        updateCartUI();
+        showToast('Producto eliminado');
+      });
+    }
+
+    function askResetCatalog() {
+      openConfirmModal('¿Restaurar catálogo?', 'Se restaurarán los 65 productos base con stock 5.', async () => {
+        products = structuredClone(DEFAULT_PRODUCTS);
+        await saveAllData();
+        renderCategories();
+        renderCatalog(true);
+        renderAdminInventory();
+        updateCartUI();
+        showToast('Catálogo restaurado (65 productos)');
+      });
+    }
+
+    function populateSettingsForm() {
+      document.getElementById('cfg-whatsapp').value = settings.whatsapp;
+      document.getElementById('cfg-pin').value = settings.pin;
+      document.getElementById('cfg-bcv').value = settings.bcvRate;
+      const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE);
+      if (savedFb) document.getElementById('cfg-firebase').value = savedFb;
+    }
+
+    async function saveStoreSettings() {
+      settings.whatsapp = document.getElementById('cfg-whatsapp').value.trim() || DEFAULT_SETTINGS.whatsapp;
+      settings.pin = document.getElementById('cfg-pin').value.trim() || DEFAULT_SETTINGS.pin;
+      const manualBcv = Number(document.getElementById('cfg-bcv').value);
+      if (manualBcv > 0) settings.bcvRate = manualBcv;
+      await saveAllData();
+      updateBCVDisplay();
+      renderCatalog(false);
+      updateCartUI();
+      showToast('Configuración guardada');
+    }
+
+    function copyShareLink(mode) {
+      const base = window.location.origin + window.location.pathname;
+      const link = mode === 'cliente' ? `${base}?cliente=1` : `${base}?admin=1`;
+      const temp = document.createElement('input');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(mode === 'cliente' ? 'Enlace Solo Clientes copiado' : 'Enlace Admin copiado');
+    }
+
+    // ==================== FIREBASE FIRESTORE TIEMPO REAL ====================
+    async function initFirebaseIfConfigured() {
+      let config = DEFAULT_FIREBASE_CONFIG;
+      if (!config) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE);
+          if (raw) config = JSON.parse(raw);
+        } catch { config = null; }
+      }
+      if (!config || !config.apiKey || !config.projectId) return;
+
+      try {
+        const [{ initializeApp }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+
+        const app = initializeApp(config);
+        const db = getFirestore(app);
+        const storeDoc = doc(db, 'beauty_rey', 'catalog_state_v3');
+        firestoreApi = { setDoc, storeDoc };
+
+        onSnapshot(storeDoc, (snap) => {
+          isCloudConnected = true;
+          updateSyncBadge(true);
+          if (snap.exists()) {
+            const data = snap.data();
+            if (Array.isArray(data.products) && data.products.length) products = data.products;
+            if (data.settings) settings = { ...settings, ...data.settings, bcvRate: settings.bcvRate };
+            persistLocalState();
+            renderCategories();
+            renderCatalog(false);
+            updateCartUI();
+            if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
+          } else {
+            saveAllData();
+          }
+        });
+      } catch (err) {
+        console.warn('Error iniciando Firebase:', err);
+        updateSyncBadge(false);
+      }
+    }
+
+    async function saveAllData() {
+      persistLocalState();
+      if (isCloudConnected && firestoreApi) {
+        try {
+          await firestoreApi.setDoc(firestoreApi.storeDoc, {
+            products,
+            settings: { whatsapp: settings.whatsapp, pin: settings.pin },
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          showToast('Guardado local (verifica permisos Firestore)');
+        }
+      }
+    }
+
+    async function saveFirebaseConfig() {
+      const raw = document.getElementById('cfg-firebase').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error();
+        localStorage.setItem(STORAGE_KEYS.FIREBASE, JSON.stringify(parsed));
+        showToast('Conectando con Firebase...');
+        await initFirebaseIfConfigured();
+      } catch {
+        showToast('JSON de Firebase inválido');
+      }
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem(STORAGE_KEYS.FIREBASE);
+      isCloudConnected = false;
+      updateSyncBadge(false);
+      showToast('Nube desconectada');
+    }
+
+    function updateSyncBadge(online) {
+      const chip = document.getElementById('sync-status-chip');
+      chip.innerHTML = online
+        ? '<span>🟢</span><span>Sincronizado en Tiempo Real (Online)</span>'
+        : '<span>🔵</span><span>Modo Local (Conecta Firebase en Admin para tiempo real)</span>';
+    }
+
+    function registerPWA() {
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function handleImgError(el, cat) {
+      el.onerror = null;
+      el.src = getCategoryFallbackSvg(cat);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
