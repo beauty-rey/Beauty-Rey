@@ -1,0 +1,26 @@
+{
+  "name": "Beauty Rey | By: Reynalis Carreño",
+  "short_name": "Beauty Rey",
+  "description": "Catálogo interactivo en tiempo real de Beauty Rey. Maquillaje, skincare, regalos personalizados, carteras y accesorios.",
+  "start_url": "./?cliente=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#38B6FF",
+  "lang": "es-VE",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%23FFFFFF'/%3E%3Cg transform='rotate(-14 256 256)'%3E%3Cpath d='M256 392c-8 0-16-3-22-9-64-52-136-114-136-188 0-56 44-98 98-98 32 0 54 16 60 42 6-26 28-42 60-42 54 0 98 42 98 98 0 74-72 136-136 188-6 6-14 9-22 9z' fill='%23E8F5FF' stroke='%2338B6FF' stroke-width='26' stroke-linejoin='round'/%3E%3C/g%3E%3Ctext x='256' y='275' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='84' fill='%2314181F'%3EBR%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%23FFFFFF'/%3E%3Cg transform='rotate(-14 256 256)'%3E%3Cpath d='M256 392c-8 0-16-3-22-9-64-52-136-114-136-188 0-56 44-98 98-98 32 0 54 16 60 42 6-26 28-42 60-42 54 0 98 42 98 98 0 74-72 136-136 188-6 6-14 9-22 9z' fill='%23E8F5FF' stroke='%2338B6FF' stroke-width='26' stroke-linejoin='round'/%3E%3C/g%3E%3Ctext x='256' y='275' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='84' fill='%2314181F'%3EBR%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
