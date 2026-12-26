@@ -271,8 +271,8 @@
           <h2 class="story-heading">Tu brillo diario, siempre con stock actualizado.</h2>
           <p class="story-copy">Explora cada producto deslizando sus fotos y tonos reales, abre la pestañita de descripción cuando quieras ver detalles, arma tu carrito y envía tu pedido listo por WhatsApp con totales en dólares y bolívares BCV.</p>
           <div class="story-metrics">
-            <div class="story-metric"><strong id="metric-products">65</strong><span>Productos</span></div>
-            <div class="story-metric"><strong id="metric-units">325</strong><span>Unidades hoy</span></div>
+            <div class="story-metric"><strong id="metric-products">0</strong><span>Productos</span></div>
+            <div class="story-metric"><strong id="metric-units">0</strong><span>Unidades hoy</span></div>
             <div class="story-metric"><strong>BCV</strong><span>Tasa en vivo</span></div>
           </div>
         </article>
@@ -328,7 +328,7 @@
           <div class="category-pills" id="category-pills"></div>
         </div>
         <div class="sync-banner">
-          <span id="catalog-count-label">Mostrando 65 de 65 productos</span>
+          <span id="catalog-count-label">Cargando productos desde la nube...</span>
           <span>Tasa BCV del día: <strong id="bcv-rate-inline">Bs. 948,97 / $</strong></span>
         </div>
         <div class="products-grid" id="products-grid"></div>
@@ -400,7 +400,7 @@
 
   <section class="admin-modal" id="admin-modal" aria-label="Panel de Administración">
     <div class="drawer-header">
-      <div><h3 class="drawer-title">Panel Admin • Beauty Rey</h3><p style="font-size:12px;color:var(--ink-soft);">Sube, edita, oculta o borra productos y agrega hasta 10 fotos por artículo</p></div>
+      <div><h3 class="drawer-title">Panel Admin • Beauty Rey</h3><p style="font-size:12px;color:var(--ink-soft);">Gestión 100% en la nube: agrega, edita, oculta o elimina productos en tiempo real</p></div>
       <button class="close-btn" onclick="closeAdmin()">✕</button>
     </div>
     <div class="admin-tabs">
@@ -464,7 +464,6 @@
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn-luxury filled" onclick="saveStoreSettings()">Guardar Configuración</button>
           <button class="btn-luxury" onclick="fetchBCVRate(true)">🔄 Actualizar BCV Ahora</button>
-          <button class="btn-luxury" onclick="askResetCatalog()">♻️ Restaurar 65 Productos Base</button>
         </div>
         <div style="margin-top:22px;padding:16px;border-radius:16px;background:var(--bg-ice);border:1px solid var(--border-soft);">
           <h4 style="font-family:var(--font-serif);font-size:21px;margin-bottom:8px;">Enlaces para Instagram y Administración</h4>
@@ -478,13 +477,12 @@
 
       <div id="tab-cloud" class="hidden">
         <div style="padding:16px;border-radius:16px;background:var(--bg-ice);border:1px solid var(--border-soft);margin-bottom:14px;">
-          <h4 style="font-family:var(--font-serif);font-size:22px;margin-bottom:6px;">Sincronización Real en la Nube (Firebase Firestore)</h4>
-          <p style="font-size:13px;line-height:1.6;color:var(--ink-soft);">Proyecto conectado: <strong>beauty-rey</strong> (compatible iPhone, Android y PC).<br>Estado: <strong id="cloud-diag-text">Verificando...</strong></p>
+          <h4 style="font-family:var(--font-serif);font-size:22px;margin-bottom:6px;">Base de Datos 100% en la Nube (Firebase Firestore)</h4>
+          <p style="font-size:13px;line-height:1.6;color:var(--ink-soft);">Todos los productos se leen y guardan directamente en <strong>beauty-rey</strong> (sin lista fija en el código). Si eliminas un producto, desaparece definitivamente de la base de datos y de todos los dispositivos.<br>Estado: <strong id="cloud-diag-text">Verificando...</strong></p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-          <button class="btn-luxury filled" onclick="mergeMissingDefaultsAndSync()">🔄 Recuperar productos faltantes sin borrar mis fotos</button>
-          <button class="btn-luxury" onclick="pushAllLocalToCloud(false)">⬆️ Subir todo lo de este equipo a la nube</button>
-          <button class="btn-luxury" onclick="forceReloadFromCloud()">⬇️ Recargar desde la nube ahora</button>
+          <button class="btn-luxury filled" onclick="forceReloadFromCloud()">⬇️ Recargar desde la nube ahora</button>
+          <button class="btn-luxury" onclick="pushAllLocalToCloud(false)">⬆️ Resincronizar caché local a la nube</button>
         </div>
         <label class="field-label">Firebase Config JSON (opcional, solo si cambias de proyecto)</label>
         <textarea class="input-field" id="cfg-firebase" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
@@ -499,7 +497,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v4.3 — Sync Real-Time iPhone/Android/PC + GSAP Parallax Optimizado */
+    /* BEAUTY REY v4.4 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -518,78 +516,10 @@
       return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F4FAFF"/><circle cx="200" cy="175" r="78" fill="#E8F5FF" stroke="#BDE4FF" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-size="64">' + icon + '</text><text x="200" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#1496E6">Beauty ♡ Rey</text><text x="200" y="326" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7C8FA6">' + (category || 'Catálogo') + '</text></svg>');
     }
 
-    const DEFAULT_PRODUCTS = [
-      { id:"br-m01", name:"Contorno en barra -Max Glow", category:"Maquillaje", price:7.42, stock:5, desc:"4 tonos disponibles (02, 03, 04, 05).", imgs:[], active:true, order:1 },
-      { id:"br-m02", name:"Contorno líquido -Sheglam", category:"Maquillaje", price:13.00, stock:5, desc:"Dos tonos disponibles:\n• Maple Syrup\n• Warm Honey\nMatte Contour — Define & Sculpt.", imgs:[], active:true, order:2 },
-      { id:"br-m03", name:"Paleta de contorno en polvo -Salome", category:"Maquillaje", price:10.30, stock:5, desc:"4 maravillosos tonos ✨", imgs:[], active:true, order:3 },
-      { id:"br-m04", name:"Brow lamination -Max Glow", category:"Maquillaje", price:6.98, stock:5, desc:"Gel laminador transparente que peina, fija y levanta las cejas para lograr un efecto laminado de salón con acabado natural y duradero.", imgs:[], active:true, order:4 },
-      { id:"br-m05", name:"Lápiz para Cejas Brow Shape -Max Glow", category:"Maquillaje", price:4.99, stock:5, desc:"Lápiz retráctil de punta ultrafina ideal para definir, rellenar y dar forma natural a las cejas pelo a pelo. Incluye cepillo (spoolie) integrado para difuminar y peinar.\n\nTonos: 2-3-4", imgs:[], active:true, order:5 },
-      { id:"br-m06", name:"Stay It Eyebrow Gel -Max Glow", category:"Maquillaje", price:6.38, stock:5, desc:"Gel transparente de fijación duradera, diseñado para moldear y mantener el arco de las cejas perfectamente en su lugar durante todo el día.", imgs:[], active:true, order:6 },
-      { id:"br-m07", name:"Corrector líquido -Dolce Bella", category:"Maquillaje", price:7.68, stock:5, desc:"Todos los tonos disponibles ✅\n1-Carmel\n2-Ivory\n3-Honey\n4-Beige", imgs:[], active:true, order:7 },
-      { id:"br-m08", name:"Corrector hidratante -ELF", category:"Maquillaje", price:21.00, stock:5, desc:"Original 🇺🇸\nDe los favoritos en el mundo del maquillaje.\n✅ Tres tonos disponibles: Fair Rose, Fair Warm y Fair Beige.", imgs:[], active:true, order:8 },
-      { id:"br-m09", name:"Base photofocus -Wet and Wild", category:"Maquillaje", price:17.99, stock:5, desc:"Original\n• Mate (Matte): Ideal para pieles mixtas a grasas. Acabado natural que controla el brillo y evita el efecto flashback.\n• Luminosa / Hidratante (Dewy): Ideal para pieles normales a secas, aspecto fresco y jugoso.\nTonos: Cream Beige, Bronze Beige, Classic Beige y Soft Ivory.", imgs:[], active:true, order:9 },
-      { id:"br-m10", name:"Limpiador de brochas -Max Glow", category:"Maquillaje", price:9.50, stock:5, desc:"60ml\nLimpiador instantáneo en spray diseñado para remover restos de maquillaje e impurezas de tus brochas al instante, sin necesidad de esperar el secado.", imgs:[], active:true, order:10 },
-      { id:"br-m11", name:"Rizador de pestañas -Max Glow", category:"Maquillaje", price:5.00, stock:5, desc:"Dos tonos disponibles.", imgs:[], active:true, order:11 },
-      { id:"br-m12", name:"Brocha para contorneado facial", category:"Maquillaje", price:4.98, stock:5, desc:"Ideal para polvos sueltos, bronzer, base", imgs:[], active:true, order:12 },
-      { id:"br-m13", name:"Kit Christmas Ultimate Glow", category:"Maquillaje", price:15.00, stock:5, desc:"Set de maquillaje edición navideña de 3 piezas coordinadas: rubor con iluminador (Highlight Blush), tinta de labios (Lip Tint) y máscara de pestañas en linda caja de regalo.", imgs:[], active:true, order:13 },
-      { id:"br-m14", name:"Set Holiday Glam (Sombras + Gloss Rojo)", category:"Maquillaje", price:15.00, stock:5, desc:"01- Sombras + gloss rojo\n02- Sombras + gloss tornasol", imgs:[], active:true, order:14 },
-      { id:"br-m15", name:"Calendario de Adviento x 12 días -Max Glow", category:"Maquillaje", price:53.00, stock:5, desc:"💸 $45 (divisas) | $53,00 (tasa BCV)\nExclusivo calendario de adviento en presentación de bolsa de regalo de lujo con 12 sorpresas de maquillaje.", imgs:[], active:true, order:15 },
-      { id:"br-m16", name:"Lip gloss -Max Glow", category:"Maquillaje", price:4.95, stock:5, desc:"Tonos:\n✨ Poppy ✨ Claret ✨ Maroon ✨ Cinnamon ✨ Syrup ✨ Cocoa\nBrillo labial con efecto voluminizador y acabado cristalino jugoso.", imgs:[], active:true, order:16 },
-      { id:"br-m17", name:"Labial Silky Matte -Salome", category:"Maquillaje", price:8.55, stock:5, desc:"6 tonos disponibles 💋", imgs:[], active:true, order:17 },
-      { id:"br-m18", name:"Tinta y blush -ELF", category:"Maquillaje", price:20.38, stock:5, desc:"Original 🇺🇸\nUna tinta/ rubor multiusos con textura hidratante y acuosa transparente y duradera. TIENE DEMASIADA DURABILIDAD", imgs:[], active:true, order:18 },
-      { id:"br-m19", name:"Delineador líquido -Max Glow", category:"Maquillaje", price:5.10, stock:5, desc:"Alta durabilidad", imgs:[], active:true, order:19 },
-      { id:"br-m20", name:"Pestañina false lash effect", category:"Maquillaje", price:6.45, stock:5, desc:"Cepillo de punta circular perfecto para obtener pestañas más largas, voluminosas y dramáticas. A prueba de agua 💦", imgs:[], active:true, order:20 },
-      { id:"br-m21", name:"Pestañina big eyes 💗 -Dolce Bella", category:"Maquillaje", price:6.42, stock:5, desc:"Alcanza hasta las pestañas más finas, ofrece volumen y definición en una sola pasada. Resistente al agua.", imgs:[], active:true, order:21 },
-      { id:"br-m22", name:"Iluminador en polvo -Max Glow", category:"Maquillaje", price:6.99, stock:5, desc:"Iluminador compacto en polvo de textura horneada y alta pigmentación que aporta un destello radiante y luminoso.", imgs:[], active:true, order:22 },
-      { id:"br-m23", name:"Iluminador bling bling -Max Glow", category:"Maquillaje", price:9.10, stock:5, desc:"Tonos: 01-02-03\nIluminador con atomizador tipo puff ideal para dar brillo sutil y glamuroso en cuerpo y cabello.", imgs:[], active:true, order:23 },
-      { id:"br-m24", name:"Polvo suelto -Max Glow", category:"Maquillaje", price:7.22, stock:5, desc:"Tonos: 01-02-03\nPolvo suelto ultrafino ideal para sellar y matificar el maquillaje con acabado suave y aterciopelado.", imgs:[], active:true, order:24 },
-      { id:"br-m25", name:"Fijador matte en spray -Max Glow", category:"Maquillaje", price:11.00, stock:5, desc:"Spray sellador de fórmula ligera y acabado mate que controla el brillo y prolonga la duración del maquillaje.", imgs:[], active:true, order:25 },
-      { id:"br-m26", name:"Fijador de maquillaje -Dolce Bella", category:"Maquillaje", price:9.62, stock:5, desc:"Sella tu maquillaje con fórmula ligera y resistente, libre de aceites y parabenos, con extractos de plantas.", imgs:[], active:true, order:26 },
-      { id:"br-m27", name:"Primer -ELF", category:"Maquillaje", price:23.99, stock:5, desc:"Original 🇺🇸\nPrebase facial en gel con ácido hialurónico que suaviza e hidrata la piel mientras agarra el maquillaje todo el día. No comedogénico, 100% vegano y cruelty-free.", imgs:[], active:true, order:27 },
-      { id:"br-m28", name:"Blush compacto -Salome", category:"Maquillaje", price:7.20, stock:5, desc:"Dos tonos disponibles ✨\nVersátil: úsalo como rubor, sombra de ojos o labial con lipgloss 💋", imgs:[], active:true, order:28 },
-      { id:"br-m29", name:"Rubor líquido cremoso -Dolce Bella", category:"Maquillaje", price:11.26, stock:5, desc:"Tono: Aurora\nIdeal para labios y mejillas. Textura ligera, hidratación intensa con aceite de jojoba y almendras dulces. Vegano y cruelty-free.", imgs:[], active:true, order:29 },
-      { id:"br-m30", name:"Rubor en barra -Salome", category:"Maquillaje", price:8.18, stock:5, desc:"Tres tonos disponibles 💋\nVersatile Blush Stick de alta pigmentación, fórmula hidratante y acabado jugoso y luminoso.", imgs:[], active:true, order:30 },
-      { id:"br-s01", name:"Antibacteriales ✨", category:"Skincare", price:8.00, stock:5, desc:"Original — 40ml (Serendipity 3 Butter Chiffon Scent Hand Sanitizer).", imgs:[], active:true, order:31 },
-      { id:"br-s02", name:"Mascarilla con Colágeno -Bioaqua", category:"Skincare", price:2.10, stock:5, desc:"Mascarilla hidratante profunda con colágeno. Antiarrugas, reafirmante, nutrición y reparación.", imgs:[], active:true, order:32 },
-      { id:"br-s03", name:"Mascarillas faciales -Bioaqua / Sadoer", category:"Skincare", price:1.50, stock:5, desc:"Variedad: Resurrection Grass, Strawberry, Freshen Orange, Vitamin C, Pomegranate, Turmeric y Green Tea.", imgs:[], active:true, order:33 },
-      { id:"br-s04", name:"Gel aloe Vera -Bioaqua", category:"Skincare", price:7.16, stock:5, desc:"✅ Hidrata profundamente sin sensación grasa\n✅ Calma irritaciones\n✅ Reduce rojeces\n✅ Acelera cicatrización\n✅ Refresca y desinflama. Ideal para todo tipo de piel.", imgs:[], active:true, order:34 },
-      { id:"br-s05", name:"Crema hidratante rosas y ácido hialurónico-Bioaqua", category:"Skincare", price:7.86, stock:5, desc:"Tratamiento facial hidratante y rejuvenecedor con ácido hialurónico y extracto de rosas 💖", imgs:[], active:true, order:35 },
-      { id:"br-s06", name:"Crema hidratante W/ Niacinamida -Sadoer", category:"Skincare", price:4.90, stock:5, desc:"Tratamiento rejuvenecedor que mejora la elasticidad y reduce manchas. Textura ligera con aroma a durazno.", imgs:[], active:true, order:36 },
-      { id:"br-s07", name:"Bálsamo limpiador desmaquillante -Salome", category:"Skincare", price:14.00, stock:5, desc:"100 gramos. Limpiador facial en bálsamo que disuelve el maquillaje al instante mientras hidrata la barrera de tu piel.", imgs:[], active:true, order:37 },
-      { id:"br-s08", name:"Toallitas desmaquillantes -Bioaqua", category:"Skincare", price:3.10, stock:5, desc:"🩵 Desmaquilla con suavidad y eficacia sin irritar la piel. Tejido ultra suave con frescura única.", imgs:[], active:true, order:38 },
-      { id:"br-s09", name:"Parches antiacné masculinos -Bioaqua", category:"Skincare", price:4.00, stock:5, desc:"Cuidado intensivo hidrocoloide, resistente al sudor y al agua. Trae 36 parches discretos uso día y noche.", imgs:[], active:true, order:39 },
-      { id:"br-s10", name:"Jabón Facial Men -Sadoer", category:"Skincare", price:5.98, stock:5, desc:"Con ácido salicílico y centella asiática. Limpia profundamente, controla grasa y limpia poros.", imgs:[], active:true, order:40 },
-      { id:"br-s11", name:"Hidratante Men -Sadoer", category:"Skincare", price:2.50, stock:5, desc:"Con vitamina E", imgs:[], active:true, order:41 },
-      { id:"br-s12", name:"Jabón facial Rosas y ácido Hialurónico-Bioaqua", category:"Skincare", price:8.40, stock:5, desc:"Limpiador facial de rosa y 98% ácido hialurónico que limpia y refresca sin resecar 🩷💙", imgs:[], active:true, order:42 },
-      { id:"br-s13", name:"Jabón facial ácido salicilico -Bioaqua", category:"Skincare", price:8.50, stock:5, desc:"Exfoliante que penetra los poros, elimina grasa y previene brotes de acné. Regula sebo y mejora la textura 💚", imgs:[], active:true, order:43 },
-      { id:"br-s14", name:"Jabón facial centella asiática-Bioaqua", category:"Skincare", price:7.40, stock:5, desc:"Fórmula suave que limpia, calma irritaciones, estimula colágeno y controla grasa. Ideal para pieles con acné 💚", imgs:[], active:true, order:44 },
-      { id:"br-s15", name:"Magnesium en gomitas -Wholesome Health", category:"Skincare", price:21.98, stock:5, desc:"Original — 60 gomitas sabor frutos rojos. Promueve relajación, salud muscular, ánimo y enfoque.", imgs:[], active:true, order:45 },
-      { id:"br-s16", name:"Parches hidratantes para los ojos -Sadoer", category:"Skincare", price:1.10, stock:5, desc:"Parches de hidrogel con ácido hialurónico para hidratar el contorno, refrescar la mirada y suavizar líneas finas.", imgs:[], active:true, order:46 },
-      { id:"br-s17", name:"Parches para el acné ⭐", category:"Skincare", price:3.50, stock:5, desc:"Ácido salicílico + esencia de té", imgs:[], active:true, order:47 },
-      { id:"br-s18", name:"Parche antiacné Ácido Tranexamico-Bioaqua", category:"Skincare", price:3.00, stock:5, desc:"Tratamientos hidrocoloides para proteger brotes, absorber impurezas y prevenir marcas oscuras post-imperfecciones 🩷", imgs:[], active:true, order:48 },
-      { id:"br-r01", name:"Gift card -Beauty Rey", category:"Regalos", price:10.00, stock:5, desc:"Solicita tu gift card con el monto de tu preferencia ✨ disponible digital e impresa. (Monto referencial $10,00).", imgs:[], active:true, order:49 },
-      { id:"br-r02", name:"Arreglos personalizados", category:"Regalos", price:15.00, stock:5, desc:"SOMOS TUS CÓMPLICES 🧚‍♀️✅\n🟢 Ramos a partir de $15,00\n🟣 Flores a partir de $15,00\n🟡 Caja de corazones a partir de $20,00\nTODO BAJO PEDIDO (mínimo una semana, 55% para realizar).", imgs:[], active:true, order:50 },
-      { id:"br-r03", name:"Portaretratos", category:"Regalos", price:9.50, stock:5, desc:"Impresos en papel fotográfico, diseño personalizado.\n• Pequeños (10x15cm): $9,50\n• Medianos (13x18cm): $13,99\n• Grandes (20x25cm): $15,99\nExtras: Luces $2,00. BAJO PEDIDO (50% inicial).", imgs:[], active:true, order:51 },
-      { id:"br-r04", name:"Lámpara de proyección de Atardecer", category:"Regalos", price:12.00, stock:5, desc:"💘💘💘💘 Medidas aprox.: 7cm x 9cm con cable USB.", imgs:[], active:true, order:52 },
-      { id:"br-r05", name:"Vasos vineros", category:"Regalos", price:12.60, stock:5, desc:"Vasos vineros térmicos con tapa en colores rojo, morado, negro, azul y rosado.", imgs:[], active:true, order:53 },
-      { id:"br-a01", name:"Cadena dije flor", category:"Carteras y Accesorios", price:9.50, stock:5, desc:"Acero inoxidable", imgs:[], active:true, order:54 },
-      { id:"br-a02", name:"Zarcillos tipo topo", category:"Carteras y Accesorios", price:3.00, stock:5, desc:"Acero inoxidable. Disponible en plateado y dorado.", imgs:[], active:true, order:55 },
-      { id:"br-a03", name:"Anillos pack de tres 💛", category:"Carteras y Accesorios", price:10.99, stock:5, desc:"Pack de tres anillos. Disponible en tricolor (Size 17) y dorado (Size 18).", imgs:[], active:true, order:56 },
-      { id:"br-a04", name:"Silver Cloud -Beauty Rey Bag", category:"Carteras y Accesorios", price:15.60, stock:5, desc:"Cartera modelo Silver Cloud del catálogo Beauty Rey Bag.", imgs:[], active:true, order:57 },
-      { id:"br-a05", name:"Bow Bag -Beauty Rey Bag", category:"Carteras y Accesorios", price:16.90, stock:5, desc:"Cartera modelo Bow Bag con lazo del catálogo Beauty Rey Bag.", imgs:[], active:true, order:58 },
-      { id:"br-a06", name:"Perlas Bag -Beauty Rey Bag", category:"Carteras y Accesorios", price:17.64, stock:5, desc:"Cartera modelo Perlas Bag negra con detalle de perlas.", imgs:[], active:true, order:59 },
-      { id:"br-a07", name:"Fashion Bag -Beauty Rey Bag", category:"Carteras y Accesorios", price:19.52, stock:5, desc:"Cartera modelo Fashion Bag negra con cadena.", imgs:[], active:true, order:60 },
-      { id:"br-a08", name:"Cuadros Celeste/Blanco -Beauty Rey Bag", category:"Carteras y Accesorios", price:18.90, stock:5, desc:"Cartera modelo Cuadros en tonos celeste y blanco.", imgs:[], active:true, order:61 },
-      { id:"br-a09", name:"Cuadros Negro/Denim -Beauty Rey Bag", category:"Carteras y Accesorios", price:18.90, stock:5, desc:"Cartera modelo Cuadros en tonos negro y denim.", imgs:[], active:true, order:62 },
-      { id:"br-c01", name:"Cápsulas para cabello -Kiss beauty", category:"Cabello", price:5.70, stock:5, desc:"• Brilliant Shine (Amarillas): Brillo espejo para cabellos opacos.\n• Hair Growth (Rosadas): Fortalecer y estimular crecimiento.\n• Hair Vitality (Naranjas): Devolver brillo y fuerza a cabellos quebradizos.", imgs:[], active:true, order:63 },
-      { id:"br-c02", name:"Lovia Hair Color: Tono 6/88 Rojo Cereza", category:"Cabello", price:3.00, stock:5, desc:"❤️ Máxima Intensidad ❤️ 100% Cobertura de Canas ❤️ Brillo de Espejo ❤️ Calidad Profesional Lovia.", imgs:[], active:true, order:64 },
-      { id:"br-c03", name:"Peines", category:"Cabello", price:1.50, stock:5, desc:"Peines Retro Style disponibles en azul, negro y rosado.", imgs:[], active:true, order:65 }
-    ];
-
     const DEFAULT_SETTINGS = { whatsapp:'584120000000', pin:'2026', bcvRate:948.97, bcvUpdatedAt:'' };
     let products = [], settings = Object.assign({}, DEFAULT_SETTINGS), cart = {}, activeCategory = 'Todos';
     let galleryIndex = {}, formImages = [], lightboxImages = [], lightboxIdx = 0, searchTimer = null;
-    let firestoreApi = null, isCloudConnected = false, isBulkSyncing = false, initialCloudSeedAttempted = false;
+    let firestoreApi = null, isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isClientOnlyMode = urlParams.get('cliente') === '1' || urlParams.get('modo') === 'tienda';
@@ -629,10 +559,10 @@
     }
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS) || localStorage.getItem('beauty_rey_products_v3');
-        const parsed = raw ? JSON.parse(raw) : null;
-        products = Array.isArray(parsed) && parsed.length ? parsed.map((p,i)=>normalizeProduct(p,i+1)) : DEFAULT_PRODUCTS.map((p,i)=>normalizeProduct(p,i+1));
-      } catch (e) { products = DEFAULT_PRODUCTS.map((p,i)=>normalizeProduct(p,i+1)); }
+        const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        products = Array.isArray(parsed) ? parsed.map((p,i)=>normalizeProduct(p,i+1)) : [];
+      } catch (e) { products = []; }
       sortProductsInPlace();
       try { settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null') || {}); } catch (e) { settings = Object.assign({}, DEFAULT_SETTINGS); }
       try { cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART)) || {}; } catch (e) { cart = {}; }
@@ -694,6 +624,7 @@
       try {
         const cards = gsap.utils.toArray('.product-card');
         if (!cards.length) return;
+        hasAnimatedCatalog = true;
         ScrollTrigger.getAll().forEach((st) => { if (st.vars && st.vars.id === 'product-batch') st.kill(); });
         gsap.set(cards, { opacity:0, y:32, scale:0.92, force3D:true });
         ScrollTrigger.batch(cards, {
@@ -773,9 +704,17 @@
       const totalUnits = visibleProducts.reduce((s,p) => s + Math.max(0, Number(p.stock||0)), 0);
       document.getElementById('metric-products').textContent = visibleProducts.length;
       document.getElementById('metric-units').textContent = totalUnits;
-      document.getElementById('catalog-count-label').textContent = 'Mostrando ' + filtered.length + ' de ' + visibleProducts.length + ' productos';
+      document.getElementById('catalog-count-label').textContent = !hasLoadedFromCloud && !visibleProducts.length
+        ? 'Cargando catálogo desde la nube...'
+        : 'Mostrando ' + filtered.length + ' de ' + visibleProducts.length + ' productos';
       const grid = document.getElementById('products-grid');
-      if (!filtered.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 18px;color:var(--ink-soft);">No encontramos productos con esa búsqueda.</div>'; return; }
+      if (!filtered.length) {
+        const emptyMsg = !visibleProducts.length
+          ? (!hasLoadedFromCloud ? 'Conectando con el catálogo en vivo...' : 'Aún no hay productos publicados. Entra a ⚙️ Admin para agregar el primero.')
+          : 'No encontramos productos con esa búsqueda.';
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 18px;color:var(--ink-soft);">' + emptyMsg + '</div>';
+        return;
+      }
 
       grid.innerHTML = filtered.map((p) => {
         const stock = Number(p.stock||0), inCart = Number(cart[p.id]||0), bsPrice = Number(p.price)*Number(settings.bcvRate);
@@ -787,7 +726,7 @@
         const controls = hasMany ? `<span class="gallery-counter" id="counter-${p.id}" data-total="${imgs.length}">1 / ${imgs.length}</span><div class="gallery-nav" onclick="event.stopPropagation()"><button class="gallery-arrow" onclick="stepGallery(event,'${p.id}',-1)">‹</button><div class="gallery-dots" data-dots="${p.id}">${imgs.map((_,i)=>`<button class="gallery-dot ${i===0?'active':''}" onclick="scrollGalleryTo(event,'${p.id}',${i})"></button>`).join('')}</div><button class="gallery-arrow" onclick="stepGallery(event,'${p.id}',1)">›</button></div>` : '';
         return `<article class="product-card ${stock===0?'out-of-stock':''}"><div class="product-img-wrap"><div class="gallery-track" id="track-${p.id}" onscroll="onGalleryScroll('${p.id}',this)">${slidesHtml}</div><div class="product-badges"><span class="badge-cat">${escapeHtml(p.category)}</span><span class="badge-stock ${stockClass}">${stockText}</span></div>${controls}</div><div class="product-body"><h3 class="product-name">${escapeHtml(p.name)}</h3>${p.desc?`<div class="desc-accordion"><button type="button" class="desc-toggle-btn" onclick="toggleDesc(this)"><span class="desc-label">Ver descripción</span><span class="desc-chevron">▾</span></button><div class="desc-content">${escapeHtml(p.desc)}</div></div>`:''}<div class="price-row"><span class="price-usd">$${Number(p.price).toFixed(2)}</span><span class="price-bs">Bs. ${formatBs(bsPrice)}</span></div><button class="add-btn" ${canAdd?'':'disabled'} onclick="addToCart('${p.id}')">${stock===0?'Agotado':inCart>=stock?'Máximo ('+inCart+')':inCart>0?'+ Otro ('+inCart+' en carrito)':'+ Agregar al Carrito'}</button></div></article>`;
       }).join('');
-      if (reAnimate) animateProductCardsOnScroll();
+      if (reAnimate || !hasAnimatedCatalog) animateProductCardsOnScroll();
     }
 
     function addToCart(pid) {
@@ -862,6 +801,10 @@
       document.getElementById('admin-kpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">Publicados</div><div class="kpi-val">${vis} / ${products.length}</div></div><div class="kpi-card"><div class="kpi-label">Stock Total</div><div class="kpi-val">${units}</div></div><div class="kpi-card"><div class="kpi-label">Agotados</div><div class="kpi-val" style="color:var(--danger)">${out}</div></div><div class="kpi-card"><div class="kpi-label">Valor Stock</div><div class="kpi-val" style="color:var(--success)">$${val.toFixed(0)}</div></div>`;
       const aq = (document.getElementById('admin-search')?.value || '').trim().toLowerCase();
       const list = products.filter((p) => !aq || p.name.toLowerCase().includes(aq) || p.category.toLowerCase().includes(aq));
+      if (!list.length) {
+        document.getElementById('admin-products-list').innerHTML = '<div style="text-align:center;padding:34px 16px;color:var(--ink-soft);font-size:13.5px;">No hay productos en inventario. Toca <strong>➕ Nuevo Producto</strong> para agregar uno.</div>';
+        return;
+      }
       document.getElementById('admin-products-list').innerHTML = list.map((p) => {
         const pc = getRealPhotoCount(p), hid = p.active === false;
         return `<div class="admin-row ${hid?'is-hidden':''}"><img src="${getProductImages(p)[0]}" alt="" loading="lazy" decoding="async" onerror="handleImgError(this,'${escapeHtml(p.category)}')" /><div><div style="font-weight:700;font-size:13.5px;">${escapeHtml(p.name)}<span class="photo-pill">📷 ${pc} ${pc===1?'foto':'fotos'}</span>${hid?'<span class="hidden-pill">Oculto</span>':''}</div><div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">${escapeHtml(p.category)} • $${Number(p.price).toFixed(2)} (Bs. ${formatBs(p.price*settings.bcvRate)})</div></div><div class="qty-controls"><button onclick="adjustStock('${p.id}',-1)">−</button><span style="min-width:24px;text-align:center;font-weight:700;">${p.stock}</span><button onclick="adjustStock('${p.id}',1)">+</button></div><div class="admin-row-actions"><button class="icon-btn" onclick="editProduct('${p.id}')">✏️ Editar / Fotos</button><button class="icon-btn" onclick="toggleProductVisibility('${p.id}')">${hid?'👁️ Mostrar':'🙈 Ocultar'}</button><button class="icon-btn" style="color:var(--danger)" onclick="askDeleteProduct('${p.id}')">🗑️</button></div></div>`;
@@ -953,16 +896,9 @@
     }
     function askDeleteProduct(id) {
       const p = products.find((x)=>x.id===id); if (!p) return;
-      openConfirmModal('¿Eliminar producto?', 'Se borrará "'+p.name+'" definitivamente.', async () => {
+      openConfirmModal('¿Eliminar producto?', 'Se borrará "'+p.name+'" definitivamente de la tienda y de Firebase.', async () => {
         products = products.filter((x)=>x.id!==id); delete cart[id]; await deleteSingleProduct(id);
-        renderCategories(); renderCatalog(false); renderAdminInventory(); updateCartUI(); showToast('Producto eliminado en vivo');
-      });
-    }
-    function askResetCatalog() {
-      openConfirmModal('¿Restaurar 65 base?', 'Esto reiniciará los 65 productos a stock 5 (sin fotos). Si quieres conservar tus fotos usa el botón de la pestaña Nube.', async () => {
-        products = DEFAULT_PRODUCTS.map((p,i)=>normalizeProduct(p,i+1)); persistLocalState();
-        if (firestoreApi) await pushAllLocalToCloud(true);
-        renderCategories(); renderCatalog(true); renderAdminInventory(); updateCartUI(); showToast('Catálogo restaurado (65 productos)');
+        renderCategories(); renderCatalog(false); renderAdminInventory(); updateCartUI(); showToast('🗑️ Eliminado definitivamente de la nube');
       });
     }
     function populateSettingsForm() {
@@ -985,7 +921,7 @@
       showToast(mode === 'cliente' ? 'Enlace Solo Clientes copiado' : 'Enlace Admin copiado');
     }
 
-    // ==================== FIREBASE FIRESTORE (COMPATIBLE iPHONE, ANDROID Y PC) ====================
+    // ==================== FIREBASE FIRESTORE (100% NUBE — FUENTE ÚNICA) ====================
     async function initFirebaseIfConfigured() {
       let config = DEFAULT_FIREBASE_CONFIG;
       try { const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE); if (raw) { const p = JSON.parse(raw); if (p&&p.apiKey&&p.projectId) config = p; } } catch (e) {}
@@ -1003,28 +939,26 @@
         const settingsDoc = mods[1].doc(db, 'beauty_rey_config', 'settings');
         firestoreApi = { db:db, doc:mods[1].doc, getDocs:mods[1].getDocs, getDocsFromServer:mods[1].getDocsFromServer, setDoc:mods[1].setDoc, deleteDoc:mods[1].deleteDoc, writeBatch:mods[1].writeBatch, productsCol:productsCol, settingsDoc:settingsDoc };
 
-        // Lectura fresca directa del servidor (evita caché vieja en iPhone)
+        // Lectura fresca directa del servidor (si la nube está vacía, la tienda queda vacía)
         try {
           const snap = await (firestoreApi.getDocsFromServer ? firestoreApi.getDocsFromServer(productsCol) : firestoreApi.getDocs(productsCol));
           isCloudConnected = true;
+          hasLoadedFromCloud = true;
           updateSyncBadge(true, 'En vivo (' + snap.size + ' productos)');
-          if (snap.empty) {
-            if (!initialCloudSeedAttempted) { initialCloudSeedAttempted = true; await pushAllLocalToCloud(true); }
-          } else {
-            applyCloudSnapshot(snap);
-          }
+          applyCloudSnapshot(snap);
         } catch (initErr) {
           console.warn('Error leyendo Firestore:', initErr);
           isCloudConnected = false;
           updateSyncBadge(false, 'Error: ' + (initErr.code || 'sin permisos'));
         }
 
-        // Suscripción en tiempo real para actualizar al instante
+        // Suscripción en tiempo real (refleja agregados, ediciones y borrados al instante, incluso hasta 0)
         mods[1].onSnapshot(productsCol, (snap) => {
           if (isBulkSyncing) return;
           isCloudConnected = true;
+          hasLoadedFromCloud = true;
           updateSyncBadge(true, 'En vivo (' + snap.size + ' productos)');
-          if (!snap.empty) applyCloudSnapshot(snap);
+          applyCloudSnapshot(snap);
         }, (err) => {
           console.warn('Error onSnapshot:', err);
           isCloudConnected = false;
@@ -1051,8 +985,9 @@
       try {
         showToast('Descargando de la nube...');
         const snap = await (firestoreApi.getDocsFromServer ? firestoreApi.getDocsFromServer(firestoreApi.productsCol) : firestoreApi.getDocs(firestoreApi.productsCol));
-        if (!snap.empty) { applyCloudSnapshot(snap); showToast('☁️ Actualizado: ' + snap.size + ' productos'); }
-        else showToast('La nube está vacía todavía');
+        hasLoadedFromCloud = true;
+        applyCloudSnapshot(snap);
+        showToast('☁️ Actualizado: ' + snap.size + ' productos en Firebase');
       } catch (e) { showToast('Error leyendo nube: ' + (e.code || 'revisa conexión')); }
     }
 
@@ -1082,21 +1017,9 @@
       try { await firestoreApi.setDoc(firestoreApi.settingsDoc, {whatsapp:settings.whatsapp,pin:settings.pin,updatedAt:Date.now()}, {merge:true}); } catch (e) {}
     }
 
-    async function mergeMissingDefaultsAndSync() {
-      const existingIds = new Set(products.map((p)=>p.id));
-      const existingNames = new Set(products.map((p)=>p.name.trim().toLowerCase()));
-      let added = 0;
-      DEFAULT_PRODUCTS.forEach((def, i) => {
-        const norm = normalizeProduct(def, i+1);
-        if (!existingIds.has(norm.id) && !existingNames.has(norm.name.trim().toLowerCase())) { products.push(norm); added++; }
-      });
-      sortProductsInPlace(); persistLocalState(); renderCategories(); renderCatalog(false); renderAdminInventory();
-      await pushAllLocalToCloud(false);
-      if (added > 0) showToast('☁️ Recuperados ' + added + ' productos y todo sincronizado en vivo');
-    }
-
     async function pushAllLocalToCloud(silent) {
       if (!firestoreApi) { showToast('Firebase no está conectado'); return; }
+      if (!products.length) { showToast('No hay productos locales para subir'); return; }
       isBulkSyncing = true;
       const listCopy = products.slice();
       try {
