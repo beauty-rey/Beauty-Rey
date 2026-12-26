@@ -1,28 +1,15 @@
-// Service Worker - Beauty Rey v4.1 (Network-First + caché de fotos reales)
-const CACHE_NAME = 'beauty-rey-cache-v4.1';
-const urlsToCache = [
-  './',
-  './index.html',
-  './imagenes.js',
-  './manifest.json'
-];
+// Service Worker - Beauty Rey v4.3 (Network-First + sin caché de Firebase/BCV)
+const CACHE_NAME = 'beauty-rey-cache-v4.3';
+const urlsToCache = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(urlsToCache).catch(() => {}))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(urlsToCache).catch(() => {})));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) =>
-      Promise.all(
-        cacheNames.map((name) => {
-          if (name !== CACHE_NAME) return caches.delete(name);
-        })
-      )
-    )
+    caches.keys().then((names) => Promise.all(names.map((n) => (n !== CACHE_NAME ? caches.delete(n) : null))))
   );
   self.clients.claim();
 });
@@ -30,19 +17,17 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-
-  // Nunca cachear tasa BCV ni Firebase Firestore (siempre tiempo real)
   if (
     url.hostname.includes('dolarapi') ||
     url.hostname.includes('pydolarve') ||
-    url.hostname.includes('firestore.googleapis.com') ||
+    url.hostname.includes('firestore') ||
     url.hostname.includes('firebase') ||
-    url.hostname.includes('googleapis.com')
+    url.hostname.includes('googleapis') ||
+    url.hostname.includes('gstatic')
   ) {
     event.respondWith(fetch(event.request));
     return;
   }
-
   event.respondWith(
     fetch(event.request)
       .then((res) => {
