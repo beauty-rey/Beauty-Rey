@@ -1,5 +1,5 @@
-// Service Worker - Beauty Rey v4.8 (Network-First + sin caché de Firebase/BCV)
-const CACHE_NAME = 'beauty-rey-cache-v4.8';
+// Service Worker - Beauty Rey v4.9 (Network-First + sin caché de Firebase/BCV)
+const CACHE_NAME = 'beauty-rey-cache-v4.9';
 const urlsToCache = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
