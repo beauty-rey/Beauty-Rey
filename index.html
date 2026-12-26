@@ -82,7 +82,7 @@
     .section-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:28px; }
     .section-kicker { font-size:11px; letter-spacing:0.24em; text-transform:uppercase; color:var(--sky-deep); font-weight:700; margin-bottom:6px; }
     .section-title { font-family:var(--font-serif); font-size:clamp(2rem,4.6vw,3.2rem); font-weight:600; line-height:1.05; color:var(--ink); }
-    .collections-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+    .collections-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
     .collection-tile { position:relative; height:270px; border-radius:22px; overflow:hidden; cursor:pointer; border:1px solid var(--border-soft); background:#E8F5FF; box-shadow:var(--shadow-card); }
     .collection-tile img { width:100%; height:100%; object-fit:cover; transition:transform 0.65s cubic-bezier(0.22,1,0.36,1); }
     .collection-tile:hover img { transform:scale(1.08); }
@@ -215,7 +215,7 @@
     @media (max-width:640px) {
       .navbar{padding:8px 10px;gap:6px;} .brand-logo-img{width:34px;height:34px;} .brand-title{font-size:17px;} .brand-title span{font-size:20px;} .brand-sub{font-size:8.5px;letter-spacing:0.06em;}
       .nav-actions{gap:5px;} .bcv-pill{padding:5px 8px;font-size:11px;} .bcv-pill .bcv-label-hide,.icon-btn .bcv-label-hide{display:none;} .icon-btn{height:34px;padding:0 10px;font-size:12px;}
-      .collections-grid{grid-template-columns:1fr 1fr;gap:10px;} .collection-tile{height:190px;}
+      .collections-grid{grid-template-columns:1fr 1fr;gap:10px;} .collection-tile{height:190px;} .collection-tile:last-child:nth-child(odd){grid-column:1/-1;height:165px;}
       .products-grid{grid-template-columns:repeat(2,1fr);gap:12px;} .product-body{padding:11px;gap:8px;} .product-name{font-size:16px;}
       .price-row{flex-direction:column;gap:1px;padding:8px 10px;} .price-usd{font-size:16.5px;} .price-bs{font-size:11px;} .add-btn{font-size:11.5px;padding:10px 8px;}
       .admin-row{grid-template-columns:48px 1fr;} .admin-row-actions{grid-column:1/-1;justify-content:flex-start;} .admin-modal{inset:0;border-radius:0;}
@@ -313,9 +313,13 @@
           <img id="col-img-reg" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=700&q=80" alt="Regalos" loading="lazy" decoding="async" />
           <div class="collection-overlay"><span class="collection-num">03</span><div><h3 class="collection-name">Regalos</h3><p class="collection-sub">Arreglos, Gift Cards, Cuadros</p></div></div>
         </div>
-        <div class="collection-tile col-anim" onclick="filterByCollection('Carteras y Accesorios')">
-          <img id="col-img-acc" src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80" alt="Carteras y Accesorios" loading="lazy" decoding="async" />
-          <div class="collection-overlay"><span class="collection-num">04</span><div><h3 class="collection-name">Carteras & Joyas</h3><p class="collection-sub">Beauty Rey Bag y acero</p></div></div>
+        <div class="collection-tile col-anim" onclick="filterByCollection('Beauty Rey Bag')">
+          <img id="col-img-bag" src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80" alt="Beauty Rey Bag" loading="lazy" decoding="async" onerror="handleImgError(this,'Beauty Rey Bag')" />
+          <div class="collection-overlay"><span class="collection-num">04</span><div><h3 class="collection-name">Beauty Rey Bag</h3><p class="collection-sub">Carteras y bolsos exclusivos</p></div></div>
+        </div>
+        <div class="collection-tile col-anim" onclick="filterByCollection('Joyas y Accesorios')">
+          <img id="col-img-acc" src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=700&q=80" alt="Joyas y Accesorios" loading="lazy" decoding="async" onerror="handleImgError(this,'Joyas y Accesorios')" />
+          <div class="collection-overlay"><span class="collection-num">05</span><div><h3 class="collection-name">Joyas y Accesorios</h3><p class="collection-sub">Cadenas, zarcillos, anillos y acero</p></div></div>
         </div>
       </div>
     </section>
@@ -434,7 +438,7 @@
           <input type="hidden" id="edit-product-id" />
           <div class="form-grid">
             <div><label class="field-label">Nombre del producto *</label><input class="input-field" id="prod-name" required placeholder="Ej. Lip gloss -Max Glow" /></div>
-            <div><label class="field-label">Categoría *</label><select class="input-field" id="prod-cat"><option value="Maquillaje">Maquillaje</option><option value="Skincare">Skincare</option><option value="Regalos">Regalos</option><option value="Carteras y Accesorios">Carteras y Accesorios</option><option value="Cabello">Cabello</option></select></div>
+            <div><label class="field-label">Categoría *</label><select class="input-field" id="prod-cat"><option value="Maquillaje">Maquillaje</option><option value="Skincare">Skincare</option><option value="Regalos">Regalos</option><option value="Beauty Rey Bag">Beauty Rey Bag</option><option value="Joyas y Accesorios">Joyas y Accesorios</option><option value="Cabello">Cabello</option></select></div>
             <div><label class="field-label">Precio en Dólares ($) *</label><input class="input-field" id="prod-price" type="number" step="0.01" min="0.01" required placeholder="7.50" /></div>
             <div><label class="field-label">Unidades Disponibles (Stock real) *</label><input class="input-field" id="prod-stock" type="number" min="0" required placeholder="5" /></div>
           </div>
@@ -503,7 +507,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v4.6 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
+    /* BEAUTY REY v4.7 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -517,7 +521,7 @@
     const STORAGE_KEYS = { PRODUCTS:'beauty_rey_products_v4', SETTINGS:'beauty_rey_settings_v4', CART:'beauty_rey_cart_v4', FIREBASE:'beauty_rey_firebase_v4' };
 
     function getCategoryFallbackSvg(category) {
-      const icons = { "Maquillaje":"💄", "Skincare":"🫧", "Regalos":"🎁", "Carteras y Accesorios":"👜", "Cabello":"✨" };
+      const icons = { "Maquillaje":"💄", "Skincare":"🫧", "Regalos":"🎁", "Beauty Rey Bag":"👜", "Joyas y Accesorios":"💍", "Carteras y Accesorios":"👜", "Cabello":"✨" };
       const icon = icons[category] || "🩵";
       return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F4FAFF"/><circle cx="200" cy="175" r="78" fill="#E8F5FF" stroke="#BDE4FF" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-size="64">' + icon + '</text><text x="200" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#1496E6">Beauty ♡ Rey</text><text x="200" y="326" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7C8FA6">' + (category || 'Catálogo') + '</text></svg>');
     }
@@ -525,7 +529,8 @@
     const DEFAULT_SETTINGS = { whatsapp:'584120000000', pin:'2026', bcvRate:948.97, bcvUpdatedAt:'' };
     let products = [], settings = Object.assign({}, DEFAULT_SETTINGS), cart = {}, activeCategory = 'Todos';
     let galleryIndex = {}, formImages = [], lightboxImages = [], lightboxIdx = 0, searchTimer = null;
-    let firestoreApi = null, isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false;
+    const BASE_CATEGORIES = ["Maquillaje", "Skincare", "Regalos", "Beauty Rey Bag", "Joyas y Accesorios", "Cabello"];
+    let firestoreApi = null, isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false, legacyCatMigrated = false;
 
     const urlParams = new URLSearchParams(window.location.search);
     const isClientOnlyMode = urlParams.get('cliente') === '1' || urlParams.get('modo') === 'tienda';
@@ -547,12 +552,20 @@
       if (isDirectAdminMode && !isClientOnlyMode) setTimeout(() => openPinModal(), 450);
     });
 
+    function resolveCategory(cat, name) {
+      const c = String(cat || 'Maquillaje').trim();
+      if (c === 'Carteras y Accesorios') {
+        return /bag|cartera|bolso/i.test(String(name || '')) ? 'Beauty Rey Bag' : 'Joyas y Accesorios';
+      }
+      return c || 'Maquillaje';
+    }
     function normalizeProduct(p, fallbackOrder) {
       if (typeof fallbackOrder !== 'number') fallbackOrder = 999;
       let imgs = [];
       if (Array.isArray(p.imgs) && p.imgs.length) imgs = p.imgs.filter(Boolean);
       else if (p.img && String(p.img).trim()) imgs = [String(p.img).trim()];
-      return { id:p.id, name:p.name||'Sin nombre', category:p.category||'Maquillaje', price:Number(p.price||0), stock:Math.max(0,Number(p.stock||0)), desc:p.desc||'', imgs:imgs, active:p.active!==false, order:typeof p.order==='number'?p.order:fallbackOrder };
+      const cleanName = p.name || 'Sin nombre';
+      return { id:p.id, name:cleanName, category:resolveCategory(p.category, cleanName), price:Number(p.price||0), stock:Math.max(0,Number(p.stock||0)), desc:p.desc||'', imgs:imgs, active:p.active!==false, order:typeof p.order==='number'?p.order:fallbackOrder };
     }
     function getProductImages(p) {
       if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs;
@@ -669,7 +682,8 @@
 
     function renderCategories() {
       const visible = products.filter((p) => p.active !== false);
-      const cats = ['Todos'].concat(Array.from(new Set(visible.map((p) => p.category))));
+      const extraCats = Array.from(new Set(visible.map((p) => p.category))).filter((c) => BASE_CATEGORIES.indexOf(c) === -1);
+      const cats = ['Todos'].concat(BASE_CATEGORIES, extraCats);
       if (cats.indexOf(activeCategory) === -1) activeCategory = 'Todos';
       document.getElementById('category-pills').innerHTML = cats.map((cat) => '<button class="cat-pill ' + (cat===activeCategory?'active':'') + '" onclick="setCategory(\'' + escapeHtml(cat) + '\')">' + escapeHtml(cat) + '</button>').join('');
     }
@@ -711,6 +725,7 @@
       const visibleProducts = products.filter((p) => p.active !== false);
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const filtered = visibleProducts.filter((p) => (activeCategory === 'Todos' || p.category === activeCategory) && (!q || p.name.toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
+
       document.getElementById('catalog-count-label').textContent = !hasLoadedFromCloud && !visibleProducts.length
         ? 'Cargando catálogo desde la nube...'
         : 'Mostrando ' + filtered.length + ' de ' + visibleProducts.length + ' productos';
@@ -718,7 +733,7 @@
       if (!filtered.length) {
         const emptyMsg = !visibleProducts.length
           ? (!hasLoadedFromCloud ? 'Conectando con el catálogo en vivo...' : 'Aún no hay productos publicados. Entra a ⚙️ Admin para agregar el primero.')
-          : 'No encontramos productos con esa búsqueda.';
+          : (q ? 'No encontramos productos con esa búsqueda.' : 'Aún no hay productos en ' + escapeHtml(activeCategory) + '.');
         grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 18px;color:var(--ink-soft);">' + emptyMsg + '</div>';
         return;
       }
@@ -982,9 +997,31 @@
     }
 
     function applyCloudSnapshot(snap) {
-      products = snap.docs.map((d,i) => normalizeProduct(Object.assign({id:d.id}, d.data()), i+1));
+      const toMigrate = [];
+      products = snap.docs.map((d,i) => {
+        const raw = d.data();
+        const norm = normalizeProduct(Object.assign({id:d.id}, raw), i+1);
+        if (raw && raw.category === 'Carteras y Accesorios' && norm.category !== raw.category) {
+          toMigrate.push({ id: d.id, category: norm.category });
+        }
+        return norm;
+      });
       sortProductsInPlace(); persistLocalState(); renderCategories(); renderCatalog(false); updateCartUI();
       if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
+      if (toMigrate.length && !legacyCatMigrated && firestoreApi) {
+        legacyCatMigrated = true;
+        migrateLegacyCategories(toMigrate);
+      }
+    }
+    async function migrateLegacyCategories(items) {
+      try {
+        const batch = firestoreApi.writeBatch(firestoreApi.db);
+        items.forEach((it) => {
+          const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', it.id);
+          batch.set(ref, { category: it.category, updatedAt: Date.now() }, { merge: true });
+        });
+        await batch.commit();
+      } catch (e) { console.warn('Migración de categorías pendiente:', e); }
     }
 
     async function forceReloadFromCloud() {
