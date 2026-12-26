@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#38B6FF" />
-  <meta name="description" content="Beauty Rey By: Reynalis Carreño — Maquillaje, skincare, regalos personalizados, carteras y accesorios con stock real en vivo y tasa BCV." />
+  <meta name="description" content="Beauty Rey By: Reynalis Carreño — Belleza, cosmética y cuidado personal. ¡Desde el 2023 haciéndote feliz! Skin Care | Makeup | Hair | + On-line shop - Anzoátegui, Venezuela." />
   <title>Beauty Rey | By: Reynalis Carreño</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +55,8 @@
     .hero-title { font-family:var(--font-serif); font-weight:600; font-size:clamp(3.1rem,11vw,7rem); letter-spacing:0.12em; line-height:1.02; color:var(--ink); }
     .hero-title .script-rey { font-family:var(--font-script); color:var(--sky-primary); letter-spacing:0.02em; font-weight:700; }
     .hero-byline { margin-top:8px; font-family:var(--font-serif); font-size:clamp(1rem,2.2vw,1.35rem); color:var(--ink-soft); letter-spacing:0.08em; }
-    .hero-subtitle { margin-top:16px; font-size:clamp(0.95rem,2vw,1.1rem); color:var(--ink-soft); max-width:560px; line-height:1.6; background:rgba(255,255,255,0.84); padding:10px 18px; border-radius:18px; }
+    .hero-subtitle { margin-top:16px; display:flex; flex-direction:column; gap:4px; font-size:clamp(0.92rem,2vw,1.06rem); color:var(--ink); font-weight:500; max-width:520px; line-height:1.5; background:rgba(255,255,255,0.86); padding:14px 22px; border-radius:20px; border:1px solid rgba(56,182,255,0.14); }
+    .hero-bio-cat { color:var(--ink-muted); font-size:0.92em; font-weight:500; }
     .hero-cta-row { margin-top:28px; display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
     .btn-luxury { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 26px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; text-decoration:none; cursor:pointer; border:1.5px solid rgba(56,182,255,0.45); background:rgba(255,255,255,0.94); color:var(--ink); transition:transform 0.22s ease,box-shadow 0.22s ease; }
     .btn-luxury.filled { background:linear-gradient(135deg,var(--sky-primary),var(--sky-deep)); color:#FFFFFF; border-color:transparent; box-shadow:0 12px 26px rgba(56,182,255,0.34); }
@@ -256,7 +257,12 @@
       <p class="hero-eyebrow hero-anim">@beauty.reyy • Tienda Online</p>
       <h1 class="hero-title hero-anim">Beauty <span class="script-rey">Rey</span></h1>
       <p class="hero-byline hero-anim">By: Reynalis Carreño</p>
-      <p class="hero-subtitle hero-anim">Maquillaje, skincare, regalos personalizados, carteras y accesorios con existencia real y precios actualizados a tasa oficial BCV.</p>
+      <div class="hero-subtitle hero-anim">
+        <span class="hero-bio-cat">Belleza, cosmética y cuidado personal</span>
+        <span>¡Desde el 2023 haciéndote feliz!✨</span>
+        <span>Skin Care | Makeup | Hair | +</span>
+        <span>📍On-line shop - Anzoátegui🇻🇪</span>
+      </div>
       <div class="hero-cta-row hero-anim">
         <a href="#catalogo" class="btn-luxury filled">Explorar Catálogo ↓</a>
         <a href="#colecciones" class="btn-luxury">Ver Colecciones</a>
@@ -497,7 +503,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v4.4 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
+    /* BEAUTY REY v4.5 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
