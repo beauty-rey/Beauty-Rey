@@ -139,7 +139,7 @@
     .add-btn:hover:not(:disabled) { filter:brightness(1.06); transform:translateY(-1px); }
     .add-btn:disabled { background:#E5EDF5; color:#8A9BB0; box-shadow:none; cursor:not-allowed; }
     footer { background:#FFFFFF; border-top:1px solid rgba(56,182,255,0.16); padding:44px 20px 92px; text-align:center; position:relative; z-index:4; }
-    .footer-logo { font-family:var(--font-serif); font-size:28px; font-weight:700; letter-spacing:0.12em; margin-bottom:6px; }
+    .footer-logo { font-family:var(--font-serif); font-size:28px; font-weight:700; letter-spacing:0.12em; margin-bottom:6px; user-select:none; -webkit-user-select:none; touch-action:manipulation; display:inline-block; }
     .footer-logo span { font-family:var(--font-script); color:var(--sky-primary); letter-spacing:0; }
     .footer-sub { font-size:13px; color:var(--ink-soft); margin-bottom:10px; }
     .floating-cart-bar { position:fixed; bottom:18px; left:50%; transform:translate3d(-50%,120px,0); z-index:85; display:flex; align-items:center; gap:14px; padding:12px 22px; border-radius:999px; background:linear-gradient(135deg,var(--sky-primary),var(--sky-deep)); color:#FFFFFF; font-weight:700; font-size:13.5px; box-shadow:0 14px 32px rgba(20,150,230,0.34); border:2px solid rgba(255,255,255,0.9); cursor:pointer; transition:transform 0.32s cubic-bezier(0.22,1,0.36,1); white-space:nowrap; }
@@ -180,6 +180,8 @@
     .admin-modal { position:fixed; inset:14px; max-width:1080px; margin:auto; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:24px; z-index:110; display:none; flex-direction:column; overflow:hidden; box-shadow:0 28px 80px rgba(20,24,31,0.28); }
     .admin-modal.open { display:flex; }
     .admin-status-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 20px; background:#FFFFFF; border-bottom:1px solid rgba(56,182,255,0.14); }
+    .admin-status-group { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .admin-user-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:#F4FAFF; border:1px solid var(--border-soft); font-size:11.5px; color:var(--ink-soft); font-weight:600; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     body.admin-open #bcv-inline-wrap { display:none !important; }
     .admin-tabs { display:flex; gap:8px; padding:12px 20px; border-bottom:1px solid rgba(56,182,255,0.16); overflow-x:auto; background:#FAFDFF; }
     .admin-tab { padding:8px 15px; border-radius:999px; border:1px solid rgba(56,182,255,0.26); background:#FFFFFF; color:var(--ink-soft); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
@@ -249,7 +251,6 @@
       </div>
     </a>
     <div class="nav-actions">
-      <button class="icon-btn" id="btn-open-admin" onclick="openPinModal()" title="Panel de Administración"><span>⚙️</span><span class="bcv-label-hide">Admin</span></button>
       <button class="icon-btn primary-pill" onclick="toggleCart(true)" aria-label="Abrir carrito"><span>🛍️</span><span class="bcv-label-hide">Carrito</span><span class="cart-count-badge" id="cart-badge">0</span></button>
     </div>
   </header>
@@ -343,7 +344,7 @@
   </main>
 
   <footer>
-    <div class="footer-logo">Beauty <span>Rey</span></div>
+    <div class="footer-logo" id="secret-admin-trigger" onclick="handleSecretAdminTap()">Beauty <span>Rey</span></div>
     <p class="footer-sub">By: Reynalis Carreño • @beauty.reyy</p>
     <p style="font-size:11.5px;color:var(--ink-muted);">Precios convertidos automáticamente con la tasa oficial del Banco Central de Venezuela.</p>
   </footer>
@@ -382,15 +383,18 @@
     </div>
   </aside>
 
-  <div class="mini-modal" id="pin-modal" role="dialog" aria-label="Acceso Administrador">
+  <div class="mini-modal" id="auth-modal" role="dialog" aria-label="Acceso Administrador">
     <h3 class="drawer-title" style="margin-bottom:6px;">Acceso Admin</h3>
-    <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">Ingresa el PIN de Beauty Rey (inicial: <strong>2026</strong>)</p>
-    <form onsubmit="verifyAdminPin(event)">
-      <input class="input-field" id="pin-input" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;letter-spacing:0.35em;font-size:18px;font-weight:700;margin-bottom:10px;" />
-      <p id="pin-error" class="hidden" style="font-size:12px;color:var(--danger);margin-bottom:10px;font-weight:600;">PIN incorrecto. Intenta de nuevo.</p>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn-luxury" style="flex:1;padding:10px;" onclick="closePinModal()">Cancelar</button>
-        <button type="submit" class="btn-luxury filled" style="flex:1;padding:10px;">Entrar</button>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">Inicia sesión con tu cuenta de administrador de Beauty Rey</p>
+    <form onsubmit="verifyAdminLogin(event)" style="text-align:left;">
+      <label class="field-label" for="auth-email">Correo electrónico</label>
+      <input class="input-field" id="auth-email" type="email" autocomplete="email" required placeholder="admin@beautyrey.com" style="margin-bottom:10px;" />
+      <label class="field-label" for="auth-pass">Contraseña</label>
+      <input class="input-field" id="auth-pass" type="password" autocomplete="current-password" required placeholder="••••••••" style="margin-bottom:10px;" />
+      <p id="auth-error" class="hidden" style="font-size:12px;color:var(--danger);margin-bottom:10px;font-weight:600;text-align:center;"></p>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" class="btn-luxury" style="flex:1;padding:10px;" onclick="closeAuthModal()">Cancelar</button>
+        <button type="submit" id="btn-auth-submit" class="btn-luxury filled" style="flex:1;padding:10px;">Entrar</button>
       </div>
     </form>
   </div>
@@ -410,8 +414,14 @@
       <button class="close-btn" onclick="closeAdmin()">✕</button>
     </div>
     <div class="admin-status-bar">
-      <div class="bcv-pill" id="bcv-pill-admin" title="Tasa oficial BCV"><span class="bcv-dot"></span><span>BCV</span><strong id="bcv-rate-admin">Bs. 948,97</strong></div>
-      <div class="sync-chip" id="sync-status-chip"><span>🔵</span><span>Conectando con la nube...</span></div>
+      <div class="admin-status-group">
+        <div class="bcv-pill" id="bcv-pill-admin" title="Tasa oficial BCV"><span class="bcv-dot"></span><span>BCV</span><strong id="bcv-rate-admin">Bs. 948,97</strong></div>
+        <div class="sync-chip" id="sync-status-chip"><span>🔵</span><span>Conectando con la nube...</span></div>
+      </div>
+      <div class="admin-status-group">
+        <span class="admin-user-pill" id="admin-user-email">🔐 Sesión activa</span>
+        <button type="button" class="icon-btn" style="height:32px;padding:0 11px;font-size:11.5px;color:var(--danger);" onclick="logoutAdmin()">🚪 Cerrar sesión</button>
+      </div>
     </div>
     <div class="admin-tabs">
       <button class="admin-tab active" id="tab-btn-inventory" onclick="switchAdminTab('inventory', this)">📦 Inventario</button>
@@ -468,7 +478,6 @@
       <div id="tab-settings" class="hidden">
         <div class="form-grid">
           <div><label class="field-label">WhatsApp de la tienda (sin +, ej. 58412...)</label><input class="input-field" id="cfg-whatsapp" placeholder="584121234567" /></div>
-          <div><label class="field-label">PIN de acceso al Panel Admin</label><input class="input-field" id="cfg-pin" placeholder="2026" /></div>
           <div><label class="field-label">Tasa BCV manual de respaldo (Bs/$)</label><input class="input-field" id="cfg-bcv" type="number" step="0.01" /></div>
         </div>
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
@@ -476,11 +485,10 @@
           <button class="btn-luxury" onclick="fetchBCVRate(true)">🔄 Actualizar BCV Ahora</button>
         </div>
         <div style="margin-top:22px;padding:16px;border-radius:16px;background:var(--bg-ice);border:1px solid var(--border-soft);">
-          <h4 style="font-family:var(--font-serif);font-size:21px;margin-bottom:8px;">Enlaces para Instagram y Administración</h4>
-          <p style="font-size:13px;color:var(--ink-soft);margin-bottom:12px;">Coloca el enlace <strong>Solo Clientes</strong> en <strong>@beauty.reyy</strong> para ocultar el botón Admin.</p>
+          <h4 style="font-family:var(--font-serif);font-size:21px;margin-bottom:8px;">Enlace Público y Acceso Privado</h4>
+          <p style="font-size:13px;line-height:1.6;color:var(--ink-soft);margin-bottom:12px;">El botón Admin ya no es visible para clientes. Comparte tu enlace principal en <strong>@beauty.reyy</strong> y entra al panel tocando <strong>5 veces</strong> sobre <strong>Beauty Rey</strong> al final de la página (protegido con Firebase Auth).</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn-luxury filled" onclick="copyShareLink('cliente')">📋 Copiar Enlace Solo Clientes</button>
-            <button class="btn-luxury" onclick="copyShareLink('admin')">🔐 Copiar Enlace Admin</button>
+            <button class="btn-luxury filled" onclick="copyShareLink()">📋 Copiar Enlace de la Tienda</button>
           </div>
         </div>
       </div>
@@ -507,7 +515,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v4.7 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
+    /* BEAUTY REY v4.8 — 100% Nube Firebase + Auth + Gesto Secreto Footer + GSAP Parallax */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -526,20 +534,17 @@
       return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F4FAFF"/><circle cx="200" cy="175" r="78" fill="#E8F5FF" stroke="#BDE4FF" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-size="64">' + icon + '</text><text x="200" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#1496E6">Beauty ♡ Rey</text><text x="200" y="326" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7C8FA6">' + (category || 'Catálogo') + '</text></svg>');
     }
 
-    const DEFAULT_SETTINGS = { whatsapp:'584120000000', pin:'2026', bcvRate:948.97, bcvUpdatedAt:'' };
+    const DEFAULT_SETTINGS = { whatsapp:'584120000000', bcvRate:948.97, bcvUpdatedAt:'' };
     let products = [], settings = Object.assign({}, DEFAULT_SETTINGS), cart = {}, activeCategory = 'Todos';
     let galleryIndex = {}, formImages = [], lightboxImages = [], lightboxIdx = 0, searchTimer = null;
     const BASE_CATEGORIES = ["Maquillaje", "Skincare", "Regalos", "Beauty Rey Bag", "Joyas y Accesorios", "Cabello"];
-    let firestoreApi = null, isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false, legacyCatMigrated = false;
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const isClientOnlyMode = urlParams.get('cliente') === '1' || urlParams.get('modo') === 'tienda';
-    const isDirectAdminMode = urlParams.get('admin') === '1';
+    let firestoreApi = null, authApi = null, currentAdminUser = null;
+    let isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false, legacyCatMigrated = false;
+    let secretTapCount = 0, secretTapTimer = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
       updateBCVDisplay();
-      if (isClientOnlyMode) document.getElementById('btn-open-admin').classList.add('hidden');
       setupLightboxSwipe();
       renderCategories();
       renderCatalog(false);
@@ -549,7 +554,6 @@
       registerPWA();
       fetchBCVRate(false);
       initFirebaseIfConfigured();
-      if (isDirectAdminMode && !isClientOnlyMode) setTimeout(() => openPinModal(), 450);
     });
 
     function resolveCategory(cat, name) {
@@ -732,7 +736,7 @@
       const grid = document.getElementById('products-grid');
       if (!filtered.length) {
         const emptyMsg = !visibleProducts.length
-          ? (!hasLoadedFromCloud ? 'Conectando con el catálogo en vivo...' : 'Aún no hay productos publicados. Entra a ⚙️ Admin para agregar el primero.')
+          ? (!hasLoadedFromCloud ? 'Conectando con el catálogo en vivo...' : 'Aún no hay productos publicados en el catálogo.')
           : (q ? 'No encontramos productos con esa búsqueda.' : 'Aún no hay productos en ' + escapeHtml(activeCategory) + '.');
         grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px 18px;color:var(--ink-soft);">' + emptyMsg + '</div>';
         return;
@@ -804,14 +808,92 @@
     }
     function toggleCart(open) { document.getElementById('cart-drawer').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); }
 
-    function openPinModal() { document.getElementById('pin-input').value = ''; document.getElementById('pin-error').classList.add('hidden'); document.getElementById('pin-modal').classList.add('open'); document.getElementById('overlay').classList.add('open'); setTimeout(() => document.getElementById('pin-input').focus(), 100); }
-    function closePinModal() { document.getElementById('pin-modal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
-    function verifyAdminPin(e) { e.preventDefault(); if (document.getElementById('pin-input').value.trim() === String(settings.pin)) { document.getElementById('pin-modal').classList.remove('open'); openAdmin(); } else { document.getElementById('pin-error').classList.remove('hidden'); } }
-    function openAdmin() { document.body.classList.add('admin-open'); document.getElementById('admin-modal').classList.add('open'); document.getElementById('overlay').classList.add('open'); updateBCVDisplay(); renderAdminInventory(); populateSettingsForm(); }
+    function handleSecretAdminTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        if (currentAdminUser) openAdmin();
+        else openAuthModal();
+        return;
+      }
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2200);
+    }
+    function openAuthModal() {
+      document.getElementById('auth-pass').value = '';
+      const errEl = document.getElementById('auth-error');
+      errEl.textContent = ''; errEl.classList.add('hidden');
+      document.getElementById('auth-modal').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+      setTimeout(() => {
+        const em = document.getElementById('auth-email');
+        (em.value ? document.getElementById('auth-pass') : em).focus();
+      }, 100);
+    }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+    async function verifyAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('btn-auth-submit');
+      errEl.classList.add('hidden');
+      if (!authApi) {
+        btn.disabled = true; btn.textContent = 'Conectando...';
+        await initFirebaseIfConfigured();
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+      if (!authApi) {
+        errEl.textContent = 'No se pudo conectar con Firebase Auth. Revisa tu conexión.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Verificando...';
+      try {
+        const cred = await authApi.signInWithEmailAndPassword(authApi.auth, email, pass);
+        currentAdminUser = cred.user;
+        updateAdminAuthUI();
+        document.getElementById('auth-modal').classList.remove('open');
+        openAdmin();
+        showToast('🔓 Sesión iniciada');
+      } catch (err) {
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-email') {
+          errEl.textContent = 'Correo o contraseña incorrectos.';
+        } else if (code === 'auth/too-many-requests') {
+          errEl.textContent = 'Demasiados intentos. Espera unos minutos e intenta de nuevo.';
+        } else if (code === 'auth/network-request-failed') {
+          errEl.textContent = 'Error de red. Verifica tu conexión a internet.';
+        } else {
+          errEl.textContent = 'No se pudo iniciar sesión (' + (code || 'error') + ').';
+        }
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    }
+    async function logoutAdmin() {
+      try { if (authApi) await authApi.signOut(authApi.auth); } catch (e) {}
+      currentAdminUser = null;
+      updateAdminAuthUI();
+      closeAdmin();
+      showToast('🔒 Sesión de administrador cerrada');
+    }
+    function updateAdminAuthUI() {
+      const el = document.getElementById('admin-user-email');
+      if (el) el.textContent = currentAdminUser && currentAdminUser.email ? ('🔐 ' + currentAdminUser.email) : '🔐 Sin sesión';
+    }
+    function openAdmin() {
+      if (!currentAdminUser) { openAuthModal(); return; }
+      document.body.classList.add('admin-open');
+      document.getElementById('admin-modal').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+      updateAdminAuthUI(); updateBCVDisplay(); renderAdminInventory(); populateSettingsForm();
+    }
     function closeAdmin() { document.body.classList.remove('admin-open'); document.getElementById('admin-modal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
     function openConfirmModal(title, text, onConfirm) { document.getElementById('confirm-title').textContent = title; document.getElementById('confirm-text').textContent = text; document.getElementById('confirm-modal').classList.add('open'); document.getElementById('confirm-ok-btn').onclick = async () => { closeConfirmModal(); await onConfirm(); }; }
     function closeConfirmModal() { document.getElementById('confirm-modal').classList.remove('open'); }
-    function closeAllModals() { toggleCart(false); closePinModal(); closeConfirmModal(); closeAdmin(); }
+    function closeAllModals() { toggleCart(false); closeAuthModal(); closeConfirmModal(); closeAdmin(); }
     function switchAdminTab(tabId, btn) { ['inventory','product-form','settings','cloud'].forEach((id) => document.getElementById('tab-'+id).classList.toggle('hidden', id!==tabId)); document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active')); if (btn) btn.classList.add('active'); }
 
     function renderAdminInventory() {
@@ -925,25 +1007,23 @@
     }
     function populateSettingsForm() {
       document.getElementById('cfg-whatsapp').value = settings.whatsapp;
-      document.getElementById('cfg-pin').value = settings.pin;
       document.getElementById('cfg-bcv').value = settings.bcvRate;
       const fb = localStorage.getItem(STORAGE_KEYS.FIREBASE); if (fb) document.getElementById('cfg-firebase').value = fb;
     }
     async function saveStoreSettings() {
       settings.whatsapp = document.getElementById('cfg-whatsapp').value.trim() || DEFAULT_SETTINGS.whatsapp;
-      settings.pin = document.getElementById('cfg-pin').value.trim() || DEFAULT_SETTINGS.pin;
       const bcv = Number(document.getElementById('cfg-bcv').value); if (bcv > 0) settings.bcvRate = bcv;
-      await saveSettingsToCloud(); updateBCVDisplay(); renderCatalog(false); updateCartUI(); showToast('Configuración guardada');
+      const ok = await saveSettingsToCloud(); updateBCVDisplay(); renderCatalog(false); updateCartUI();
+      showToast(ok ? '☁️ Configuración guardada en la nube' : 'Configuración guardada local');
     }
-    function copyShareLink(mode) {
-      const base = window.location.origin + window.location.pathname;
-      const link = mode === 'cliente' ? (base+'?cliente=1') : (base+'?admin=1');
+    function copyShareLink() {
+      const link = window.location.origin + window.location.pathname;
       if (navigator.clipboard) navigator.clipboard.writeText(link).catch(()=>{});
       else { const i = document.createElement('input'); i.value=link; document.body.appendChild(i); i.select(); document.execCommand('copy'); document.body.removeChild(i); }
-      showToast(mode === 'cliente' ? 'Enlace Solo Clientes copiado' : 'Enlace Admin copiado');
+      showToast('Enlace de la tienda copiado');
     }
 
-    // ==================== FIREBASE FIRESTORE (100% NUBE — FUENTE ÚNICA) ====================
+    // ==================== FIREBASE FIRESTORE + AUTH (100% NUBE) ====================
     async function initFirebaseIfConfigured() {
       let config = DEFAULT_FIREBASE_CONFIG;
       try { const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE); if (raw) { const p = JSON.parse(raw); if (p&&p.apiKey&&p.projectId) config = p; } } catch (e) {}
@@ -951,12 +1031,19 @@
       try {
         const mods = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
         ]);
         const app = mods[0].getApps().length ? mods[0].getApps()[0] : mods[0].initializeApp(config);
         let db;
         try { db = mods[1].initializeFirestore(app, { experimentalForceLongPolling:true, useFetchStreams:false }); }
         catch (e) { db = mods[1].getFirestore(app); }
+        const auth = mods[2].getAuth(app);
+        authApi = { auth:auth, signInWithEmailAndPassword:mods[2].signInWithEmailAndPassword, signOut:mods[2].signOut };
+        mods[2].onAuthStateChanged(auth, (user) => {
+          currentAdminUser = user || null;
+          updateAdminAuthUI();
+        });
         const productsCol = mods[1].collection(db, 'beauty_rey_products');
         const settingsDoc = mods[1].doc(db, 'beauty_rey_config', 'settings');
         firestoreApi = { db:db, doc:mods[1].doc, getDocs:mods[1].getDocs, getDocsFromServer:mods[1].getDocsFromServer, setDoc:mods[1].setDoc, deleteDoc:mods[1].deleteDoc, writeBatch:mods[1].writeBatch, productsCol:productsCol, settingsDoc:settingsDoc };
@@ -988,7 +1075,7 @@
         });
 
         mods[1].onSnapshot(settingsDoc, (snap) => {
-          if (snap.exists()) { const d = snap.data(); settings.whatsapp = d.whatsapp||settings.whatsapp; settings.pin = d.pin||settings.pin; persistLocalState(); }
+          if (snap.exists()) { const d = snap.data(); settings.whatsapp = d.whatsapp||settings.whatsapp; persistLocalState(); }
         });
       } catch (err) {
         console.warn('Error iniciando Firebase:', err);
@@ -1008,7 +1095,7 @@
       });
       sortProductsInPlace(); persistLocalState(); renderCategories(); renderCatalog(false); updateCartUI();
       if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
-      if (toMigrate.length && !legacyCatMigrated && firestoreApi) {
+      if (toMigrate.length && !legacyCatMigrated && firestoreApi && currentAdminUser) {
         legacyCatMigrated = true;
         migrateLegacyCategories(toMigrate);
       }
@@ -1057,8 +1144,9 @@
     }
     async function saveSettingsToCloud() {
       persistLocalState();
-      if (!firestoreApi) return;
-      try { await firestoreApi.setDoc(firestoreApi.settingsDoc, {whatsapp:settings.whatsapp,pin:settings.pin,updatedAt:Date.now()}, {merge:true}); } catch (e) {}
+      if (!firestoreApi || !currentAdminUser) return false;
+      try { await firestoreApi.setDoc(firestoreApi.settingsDoc, {whatsapp:settings.whatsapp,updatedAt:Date.now()}, {merge:true}); return true; }
+      catch (err) { showToast('⚠️ Error guardando config en nube: ' + (err.code || 'permisos')); return false; }
     }
 
     async function pushAllLocalToCloud(silent) {
@@ -1091,7 +1179,7 @@
       try { const parsed = JSON.parse(raw); if (!parsed.apiKey||!parsed.projectId) throw new Error(); localStorage.setItem(STORAGE_KEYS.FIREBASE, JSON.stringify(parsed)); showToast('Conectando...'); await initFirebaseIfConfigured(); }
       catch (e) { showToast('JSON de Firebase inválido'); }
     }
-    function disconnectFirebase() { localStorage.removeItem(STORAGE_KEYS.FIREBASE); isCloudConnected=false; firestoreApi=null; updateSyncBadge(false,'Desconectado'); showToast('Nube desconectada'); }
+    function disconnectFirebase() { localStorage.removeItem(STORAGE_KEYS.FIREBASE); isCloudConnected=false; firestoreApi=null; authApi=null; currentAdminUser=null; updateSyncBadge(false,'Desconectado'); showToast('Nube desconectada'); }
     function updateSyncBadge(online, detail) {
       const chip = document.getElementById('sync-status-chip');
       if (chip) chip.innerHTML = online ? '<span>🟢</span><span>Sincronizado en Tiempo Real (Online)</span>' : '<span>🔵</span><span>Modo Local (Verifica reglas de Firestore)</span>';
