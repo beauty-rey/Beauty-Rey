@@ -426,7 +426,7 @@
     <div class="admin-tabs">
       <button class="admin-tab active" id="tab-btn-inventory" onclick="switchAdminTab('inventory', this)">📦 Inventario</button>
       <button class="admin-tab" id="tab-btn-form" onclick="switchAdminTab('product-form', this)">➕ Subir / Editar Producto</button>
-      <button class="admin-tab" onclick="switchAdminTab('settings', this)">⚙️ Tienda & Enlaces</button>
+      <button class="admin-tab" onclick="switchAdminTab('settings', this)">⚙️ Tienda &amp; Enlaces</button>
       <button class="admin-tab" onclick="switchAdminTab('cloud', this)">☁️ Nube (Firebase)</button>
     </div>
     <div class="admin-body">
@@ -449,7 +449,7 @@
           <div class="form-grid">
             <div><label class="field-label">Nombre del producto *</label><input class="input-field" id="prod-name" required placeholder="Ej. Lip gloss -Max Glow" /></div>
             <div><label class="field-label">Categoría *</label><select class="input-field" id="prod-cat"><option value="Maquillaje">Maquillaje</option><option value="Skincare">Skincare</option><option value="Regalos">Regalos</option><option value="Beauty Rey Bag">Beauty Rey Bag</option><option value="Joyas y Accesorios">Joyas y Accesorios</option><option value="Cabello">Cabello</option></select></div>
-            <div><label class="field-label">Precio en Dólares ($) *</label><input class="input-field" id="prod-price" type="number" step="0.01" min="0.01" required placeholder="7.50" /></div>
+            <div><label class="field-label">Precio en Dólares ($) *</label><input class="input-field" id="prod-price" type="number" step="0.01" min="0" required placeholder="0.00" /></div>
             <div><label class="field-label">Unidades Disponibles (Stock real) *</label><input class="input-field" id="prod-stock" type="number" min="0" required placeholder="5" /></div>
           </div>
           <div style="margin-top:12px;"><label class="field-label">Descripción (se ve al abrir la pestañita en la tienda)</label><textarea class="input-field" id="prod-desc" rows="3" placeholder="Tonos disponibles, beneficios, detalles..."></textarea></div>
@@ -515,7 +515,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v4.8 — 100% Nube Firebase + Auth + Gesto Secreto Footer + GSAP Parallax */
+    /* BEAUTY REY v4.9 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -569,7 +569,7 @@
       if (Array.isArray(p.imgs) && p.imgs.length) imgs = p.imgs.filter(Boolean);
       else if (p.img && String(p.img).trim()) imgs = [String(p.img).trim()];
       const cleanName = p.name || 'Sin nombre';
-      return { id:p.id, name:cleanName, category:resolveCategory(p.category, cleanName), price:Number(p.price||0), stock:Math.max(0,Number(p.stock||0)), desc:p.desc||'', imgs:imgs, active:p.active!==false, order:typeof p.order==='number'?p.order:fallbackOrder };
+      return { id:p.id, name:cleanName, category:resolveCategory(p.category, cleanName), price:Math.max(0,Number(p.price||0)), stock:Math.max(0,Number(p.stock||0)), desc:p.desc||'', imgs:imgs, active:p.active!==false, order:typeof p.order==='number'?p.order:fallbackOrder };
     }
     function getProductImages(p) {
       if (Array.isArray(p.imgs) && p.imgs.length) return p.imgs;
@@ -985,7 +985,7 @@
         const minOrd = products.reduce((m,p)=>Math.min(m, typeof p.order==='number'?p.order:1), 1);
         const obj = normalizeProduct({
           id:id, name:document.getElementById('prod-name').value.trim(), category:document.getElementById('prod-cat').value,
-          price:Number(document.getElementById('prod-price').value), stock:Number(document.getElementById('prod-stock').value),
+          price:Math.max(0,Number(document.getElementById('prod-price').value||0)), stock:Number(document.getElementById('prod-stock').value),
           desc:document.getElementById('prod-desc').value.trim(), imgs:formImages.slice(),
           active:document.getElementById('prod-active').checked, order:existing?existing.order:minOrd-1
         });
@@ -1023,7 +1023,7 @@
       showToast('Enlace de la tienda copiado');
     }
 
-    // ==================== FIREBASE FIRESTORE + AUTH (100% NUBE) ====================
+    // ==================== FIREBASE FIRESTORE (100% NUBE — FUENTE ÚNICA) ====================
     async function initFirebaseIfConfigured() {
       let config = DEFAULT_FIREBASE_CONFIG;
       try { const raw = localStorage.getItem(STORAGE_KEYS.FIREBASE); if (raw) { const p = JSON.parse(raw); if (p&&p.apiKey&&p.projectId) config = p; } } catch (e) {}
