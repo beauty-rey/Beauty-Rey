@@ -210,6 +210,30 @@
     .photo-thumb-controls { display:flex; justify-content:space-between; align-items:center; gap:4px; }
     .mini-ctrl-btn { flex:1; height:26px; border-radius:8px; border:1px solid rgba(20,24,31,0.12); background:#F4FAFF; color:var(--ink); font-size:12px; font-weight:700; cursor:pointer; }
     .mini-ctrl-btn.del { background:#FEE2E2; color:var(--danger); border-color:rgba(220,38,38,0.2); }
+    .orders-filter-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+    .orders-filter-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .order-card { background:#FAFDFF; border:1px solid rgba(56,182,255,0.22); border-radius:18px; padding:14px 16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(20,150,230,0.06); }
+    .order-card.is-confirmed { background:#F6FCF9; border-color:rgba(15,157,88,0.24); }
+    .order-card.is-discarded { background:#F7F8FA; border-color:rgba(20,24,31,0.10); opacity:0.78; }
+    .order-card-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid rgba(56,182,255,0.14); }
+    .order-code { font-weight:800; font-size:14px; color:var(--ink); letter-spacing:0.03em; }
+    .order-date { font-size:11.5px; color:var(--ink-muted); font-weight:600; }
+    .order-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+    .order-badge.pending { background:#FEF3C7; color:#B45309; border:1px solid rgba(217,119,6,0.28); }
+    .order-badge.confirmed { background:#E8F9EF; color:#0B7A43; border:1px solid rgba(15,157,88,0.25); }
+    .order-badge.discarded { background:#FEE2E2; color:#B91C1C; border:1px solid rgba(220,38,38,0.24); }
+    .order-meta { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; }
+    .order-items-list { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:12px; background:#FFFFFF; border:1px solid rgba(20,24,31,0.07); margin-bottom:10px; }
+    .order-item-line { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; font-size:12.5px; color:var(--ink); }
+    .order-stock-hint { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--bg-sky-soft); color:var(--sky-deep); }
+    .order-stock-hint.warn { background:#FEF3C7; color:#B45309; }
+    .order-stock-hint.zero { background:#FEE2E2; color:#B91C1C; }
+    .order-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .order-totals { font-size:13px; color:var(--ink); font-weight:700; }
+    .order-totals span { color:var(--sky-deep); font-weight:700; margin-left:6px; font-size:12px; }
+    .order-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .btn-order-confirm { display:inline-flex; align-items:center; gap:6px; padding:9px 15px; border-radius:999px; border:none; background:linear-gradient(135deg,#0F9D58,#0B7A43); color:#FFFFFF; font-family:var(--font-sans); font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 5px 14px rgba(15,157,88,0.25); }
+    .btn-order-confirm:disabled { opacity:0.6; cursor:not-allowed; }
     .toast { position:fixed; top:74px; left:50%; transform:translate3d(-50%,-18px,0); background:var(--ink); color:#FFFFFF; padding:10px 20px; border-radius:999px; font-size:13px; font-weight:600; z-index:200; opacity:0; pointer-events:none; transition:opacity 0.25s ease,transform 0.25s ease; box-shadow:0 12px 28px rgba(20,24,31,0.26); max-width:92vw; text-align:center; }
     .toast.show { opacity:1; transform:translate3d(-50%,0,0); }
     .hidden { display:none !important; }
@@ -425,6 +449,7 @@
     </div>
     <div class="admin-tabs">
       <button class="admin-tab active" id="tab-btn-inventory" onclick="switchAdminTab('inventory', this)">📦 Inventario</button>
+      <button class="admin-tab" id="tab-btn-orders" onclick="switchAdminTab('orders', this)">🧾 Pedidos</button>
       <button class="admin-tab" id="tab-btn-form" onclick="switchAdminTab('product-form', this)">➕ Subir / Editar Producto</button>
       <button class="admin-tab" onclick="switchAdminTab('settings', this)">⚙️ Tienda &amp; Enlaces</button>
       <button class="admin-tab" onclick="switchAdminTab('cloud', this)">☁️ Nube (Firebase)</button>
@@ -437,6 +462,20 @@
           <button class="btn-luxury filled" style="padding:11px 18px;" onclick="openNewProductForm()">➕ Nuevo Producto</button>
         </div>
         <div id="admin-products-list"></div>
+      </div>
+
+      <div id="tab-orders" class="hidden">
+        <div class="kpi-grid" id="orders-kpis"></div>
+        <div class="orders-filter-row">
+          <div class="orders-filter-pills" id="orders-filter-pills">
+            <button type="button" class="cat-pill active" onclick="setOrdersFilter('pending')">⏳ Pendientes</button>
+            <button type="button" class="cat-pill" onclick="setOrdersFilter('confirmed')">✅ Confirmados</button>
+            <button type="button" class="cat-pill" onclick="setOrdersFilter('discarded')">❌ Descartados</button>
+            <button type="button" class="cat-pill" onclick="setOrdersFilter('all')">Todos</button>
+          </div>
+          <button type="button" class="icon-btn" onclick="forceReloadOrdersFromCloud()">🔄 Actualizar</button>
+        </div>
+        <div id="admin-orders-list"></div>
       </div>
 
       <div id="tab-product-form" class="hidden">
@@ -515,7 +554,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v4.9 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
+    /* BEAUTY REY v5.0 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -541,6 +580,7 @@
     let firestoreApi = null, authApi = null, currentAdminUser = null;
     let isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false, legacyCatMigrated = false;
     let secretTapCount = 0, secretTapTimer = null;
+    let orders = [], ordersFilter = 'pending', ordersUnsub = null, lastOrderSig = '', lastOrderTime = 0, lastOrderCode = '', processingOrderId = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
@@ -790,20 +830,54 @@
       document.getElementById('floating-cart-bar').classList.toggle('visible', totalQty > 0);
     }
     function sendWhatsAppOrder() {
-      const entries = Object.entries(cart).map(([id,qty]) => ({prod:products.find((p)=>p.id===id),qty:Number(qty)})).filter((x) => x.prod && x.prod.active !== false && x.qty > 0);
-      if (!entries.length) { showToast('Agrega al menos un producto'); return; }
+      const entries = Object.entries(cart).map(([id,qty]) => {
+        const prod = products.find((p) => p.id === id);
+        return prod ? { prod:prod, qty:Math.min(Number(qty), Math.max(0, Number(prod.stock||0))) } : null;
+      }).filter((x) => x && x.prod.active !== false && x.qty > 0);
+      if (!entries.length) { showToast('Agrega al menos un producto disponible'); return; }
       const name = document.getElementById('customer-name').value.trim();
       if (!name) { showToast('Escribe tu nombre para enviar el pedido'); document.getElementById('customer-name').focus(); return; }
       const delivery = document.getElementById('delivery-type').value, note = document.getElementById('customer-note').value.trim();
       let totalUsd = 0;
-      const lines = ['🩵 *NUEVO PEDIDO — BEAUTY REY* 🩵','👤 *Cliente:* ' + name,'📦 *Entrega:* ' + delivery, note ? '📝 *Nota:* ' + note : null,'','*Productos solicitados:*'].filter(Boolean);
+      const orderItems = entries.map(({prod,qty}) => {
+        const price = Number(prod.price||0);
+        totalUsd += qty * price;
+        return { id:prod.id, name:prod.name, qty:qty, price:price };
+      });
+      const bcvRate = Number(settings.bcvRate||0);
+      const totalBs = totalUsd * bcvRate;
+      const now = Date.now();
+      const sig = name + '|' + delivery + '|' + note + '|' + JSON.stringify(orderItems);
+      let orderCode = lastOrderCode;
+      if (sig !== lastOrderSig || (now - lastOrderTime) > 12000) {
+        orderCode = 'BR-' + String(now).slice(-5);
+        lastOrderSig = sig;
+        lastOrderTime = now;
+        lastOrderCode = orderCode;
+        const orderObj = {
+          id: 'ord-' + now + '-' + Math.random().toString(36).slice(2,6),
+          code: orderCode,
+          customerName: name,
+          delivery: delivery,
+          note: note,
+          items: orderItems,
+          totalUsd: Number(totalUsd.toFixed(2)),
+          totalBs: Number(totalBs.toFixed(2)),
+          bcvRate: bcvRate,
+          status: 'pending',
+          createdAt: now
+        };
+        createOrderInCloud(orderObj);
+      }
+      const lines = ['🩵 *NUEVO PEDIDO — BEAUTY REY* 🩵','🧾 *Pedido #:* ' + orderCode,'👤 *Cliente:* ' + name,'📦 *Entrega:* ' + delivery, note ? '📝 *Nota:* ' + note : null,'','*Productos solicitados:*'].filter(Boolean);
       entries.forEach(({prod,qty}, idx) => {
-        const sub = qty * Number(prod.price), bs = sub * Number(settings.bcvRate); totalUsd += sub;
+        const sub = qty * Number(prod.price), bs = sub * bcvRate;
         lines.push((idx+1)+'. *'+prod.name+'*');
         lines.push('   Cant: '+qty+' × $'+Number(prod.price).toFixed(2)+' = *$'+sub.toFixed(2)+'* (Bs. '+formatBs(bs)+')');
         const img = getProductImages(prod)[0]; if (img && img.startsWith('http')) lines.push('   🖼️ Foto: ' + img);
       });
-      lines.push('','💱 *Tasa BCV:* Bs. '+formatBs(settings.bcvRate),'💵 *TOTAL USD:* $'+totalUsd.toFixed(2),'🇻🇪 *TOTAL BS:* Bs. '+formatBs(totalUsd*Number(settings.bcvRate)),'','Enviado desde el catálogo online de *Beauty Rey* 🩵');
+      lines.push('','💱 *Tasa BCV:* Bs. '+formatBs(bcvRate),'💵 *TOTAL USD:* $'+totalUsd.toFixed(2),'🇻🇪 *TOTAL BS:* Bs. '+formatBs(totalBs),'','Enviado desde el catálogo online de *Beauty Rey* 🩵');
+      showToast('🧾 Pedido #' + orderCode + ' enviado a WhatsApp');
       window.open('https://wa.me/' + String(settings.whatsapp||'').replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
     }
     function toggleCart(open) { document.getElementById('cart-drawer').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); }
@@ -875,6 +949,7 @@
     async function logoutAdmin() {
       try { if (authApi) await authApi.signOut(authApi.auth); } catch (e) {}
       currentAdminUser = null;
+      stopOrdersListener();
       updateAdminAuthUI();
       closeAdmin();
       showToast('🔒 Sesión de administrador cerrada');
@@ -888,13 +963,19 @@
       document.body.classList.add('admin-open');
       document.getElementById('admin-modal').classList.add('open');
       document.getElementById('overlay').classList.add('open');
-      updateAdminAuthUI(); updateBCVDisplay(); renderAdminInventory(); populateSettingsForm();
+      startOrdersListener();
+      updateAdminAuthUI(); updateBCVDisplay(); renderAdminInventory(); renderAdminOrders(); populateSettingsForm();
     }
     function closeAdmin() { document.body.classList.remove('admin-open'); document.getElementById('admin-modal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
     function openConfirmModal(title, text, onConfirm) { document.getElementById('confirm-title').textContent = title; document.getElementById('confirm-text').textContent = text; document.getElementById('confirm-modal').classList.add('open'); document.getElementById('confirm-ok-btn').onclick = async () => { closeConfirmModal(); await onConfirm(); }; }
     function closeConfirmModal() { document.getElementById('confirm-modal').classList.remove('open'); }
     function closeAllModals() { toggleCart(false); closeAuthModal(); closeConfirmModal(); closeAdmin(); }
-    function switchAdminTab(tabId, btn) { ['inventory','product-form','settings','cloud'].forEach((id) => document.getElementById('tab-'+id).classList.toggle('hidden', id!==tabId)); document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active')); if (btn) btn.classList.add('active'); }
+    function switchAdminTab(tabId, btn) {
+      ['inventory','orders','product-form','settings','cloud'].forEach((id) => document.getElementById('tab-'+id).classList.toggle('hidden', id!==tabId));
+      document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (tabId === 'orders') renderAdminOrders();
+    }
 
     function renderAdminInventory() {
       const vis = products.filter((p) => p.active !== false).length;
@@ -1038,15 +1119,18 @@
         let db;
         try { db = mods[1].initializeFirestore(app, { experimentalForceLongPolling:true, useFetchStreams:false }); }
         catch (e) { db = mods[1].getFirestore(app); }
+        const productsCol = mods[1].collection(db, 'beauty_rey_products');
+        const ordersCol = mods[1].collection(db, 'beauty_rey_orders');
+        const settingsDoc = mods[1].doc(db, 'beauty_rey_config', 'settings');
+        firestoreApi = { db:db, doc:mods[1].doc, getDocs:mods[1].getDocs, getDocsFromServer:mods[1].getDocsFromServer, setDoc:mods[1].setDoc, deleteDoc:mods[1].deleteDoc, writeBatch:mods[1].writeBatch, onSnapshot:mods[1].onSnapshot, productsCol:productsCol, ordersCol:ordersCol, settingsDoc:settingsDoc };
         const auth = mods[2].getAuth(app);
         authApi = { auth:auth, signInWithEmailAndPassword:mods[2].signInWithEmailAndPassword, signOut:mods[2].signOut };
         mods[2].onAuthStateChanged(auth, (user) => {
           currentAdminUser = user || null;
           updateAdminAuthUI();
+          if (currentAdminUser) startOrdersListener();
+          else stopOrdersListener();
         });
-        const productsCol = mods[1].collection(db, 'beauty_rey_products');
-        const settingsDoc = mods[1].doc(db, 'beauty_rey_config', 'settings');
-        firestoreApi = { db:db, doc:mods[1].doc, getDocs:mods[1].getDocs, getDocsFromServer:mods[1].getDocsFromServer, setDoc:mods[1].setDoc, deleteDoc:mods[1].deleteDoc, writeBatch:mods[1].writeBatch, productsCol:productsCol, settingsDoc:settingsDoc };
 
         // Lectura fresca directa del servidor (si la nube está vacía, la tienda queda vacía)
         try {
@@ -1094,7 +1178,7 @@
         return norm;
       });
       sortProductsInPlace(); persistLocalState(); renderCategories(); renderCatalog(false); updateCartUI();
-      if (document.getElementById('admin-modal').classList.contains('open')) renderAdminInventory();
+      if (document.getElementById('admin-modal').classList.contains('open')) { renderAdminInventory(); renderAdminOrders(); }
       if (toMigrate.length && !legacyCatMigrated && firestoreApi && currentAdminUser) {
         legacyCatMigrated = true;
         migrateLegacyCategories(toMigrate);
@@ -1179,7 +1263,199 @@
       try { const parsed = JSON.parse(raw); if (!parsed.apiKey||!parsed.projectId) throw new Error(); localStorage.setItem(STORAGE_KEYS.FIREBASE, JSON.stringify(parsed)); showToast('Conectando...'); await initFirebaseIfConfigured(); }
       catch (e) { showToast('JSON de Firebase inválido'); }
     }
-    function disconnectFirebase() { localStorage.removeItem(STORAGE_KEYS.FIREBASE); isCloudConnected=false; firestoreApi=null; authApi=null; currentAdminUser=null; updateSyncBadge(false,'Desconectado'); showToast('Nube desconectada'); }
+    // ==================== PEDIDOS EN TIEMPO REAL (SOLO LECTURA ADMIN) ====================
+    async function createOrderInCloud(orderObj) {
+      if (!firestoreApi || !firestoreApi.ordersCol) return false;
+      try {
+        const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_orders', orderObj.id);
+        await firestoreApi.setDoc(ref, orderObj);
+        return true;
+      } catch (err) {
+        console.warn('No se pudo registrar el pedido en Firestore (verifica reglas de beauty_rey_orders):', err);
+        return false;
+      }
+    }
+    function startOrdersListener() {
+      if (!firestoreApi || !firestoreApi.ordersCol || !currentAdminUser || ordersUnsub) return;
+      try {
+        ordersUnsub = firestoreApi.onSnapshot(firestoreApi.ordersCol, (snap) => {
+          orders = snap.docs.map((d) => Object.assign({ id:d.id }, d.data()));
+          orders.sort((a,b) => Number(b.createdAt||0) - Number(a.createdAt||0));
+          updateOrdersTabBadge();
+          if (document.getElementById('admin-modal').classList.contains('open')) renderAdminOrders();
+        }, (err) => {
+          console.warn('Error leyendo pedidos:', err);
+          if (document.getElementById('admin-orders-list') && !orders.length) {
+            document.getElementById('admin-orders-list').innerHTML = '<div style="text-align:center;padding:28px 16px;color:var(--danger);font-size:13px;">No se pudieron leer los pedidos (' + escapeHtml(err.code || 'revisa reglas de Firestore para beauty_rey_orders') + ').</div>';
+          }
+        });
+      } catch (e) {}
+    }
+    function stopOrdersListener() {
+      if (typeof ordersUnsub === 'function') { try { ordersUnsub(); } catch (e) {} }
+      ordersUnsub = null;
+      orders = [];
+      updateOrdersTabBadge();
+    }
+    async function forceReloadOrdersFromCloud() {
+      if (!firestoreApi || !firestoreApi.ordersCol || !currentAdminUser) { showToast('Inicia sesión como admin'); return; }
+      try {
+        showToast('Actualizando pedidos...');
+        const snap = await (firestoreApi.getDocsFromServer ? firestoreApi.getDocsFromServer(firestoreApi.ordersCol) : firestoreApi.getDocs(firestoreApi.ordersCol));
+        orders = snap.docs.map((d) => Object.assign({ id:d.id }, d.data()));
+        orders.sort((a,b) => Number(b.createdAt||0) - Number(a.createdAt||0));
+        updateOrdersTabBadge(); renderAdminOrders();
+        showToast('🧾 ' + orders.length + ' pedidos cargados');
+      } catch (err) {
+        showToast('⚠️ Error leyendo pedidos: ' + (err.code || 'revisa reglas de Firestore'));
+      }
+    }
+    function updateOrdersTabBadge() {
+      const pending = orders.filter((o) => (o.status || 'pending') === 'pending').length;
+      const btn = document.getElementById('tab-btn-orders');
+      if (btn) btn.textContent = pending > 0 ? ('🧾 Pedidos (' + pending + ')') : '🧾 Pedidos';
+    }
+    function setOrdersFilter(filter) {
+      ordersFilter = filter;
+      const map = ['pending', 'confirmed', 'discarded', 'all'];
+      document.querySelectorAll('#orders-filter-pills .cat-pill').forEach((b, idx) => b.classList.toggle('active', map[idx] === filter));
+      renderAdminOrders();
+    }
+    function formatOrderDate(ts) {
+      if (!ts) return '';
+      try { return new Date(Number(ts)).toLocaleString('es-VE', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }); }
+      catch (e) { return ''; }
+    }
+    function renderAdminOrders() {
+      const kpiEl = document.getElementById('orders-kpis');
+      const listEl = document.getElementById('admin-orders-list');
+      if (!kpiEl || !listEl) return;
+      const pendingList = orders.filter((o) => (o.status || 'pending') === 'pending');
+      const confirmedList = orders.filter((o) => o.status === 'confirmed');
+      const salesUsd = confirmedList.reduce((s, o) => s + Number(o.totalUsd || 0), 0);
+      kpiEl.innerHTML = `<div class="kpi-card"><div class="kpi-label">Pendientes</div><div class="kpi-val" style="color:var(--warning)">${pendingList.length}</div></div><div class="kpi-card"><div class="kpi-label">Confirmados</div><div class="kpi-val" style="color:var(--success)">${confirmedList.length}</div></div><div class="kpi-card"><div class="kpi-label">Ventas Confirmadas</div><div class="kpi-val" style="color:var(--sky-deep)">$${salesUsd.toFixed(2)}</div></div>`;
+      const filtered = orders.filter((o) => ordersFilter === 'all' ? true : ((o.status || 'pending') === ordersFilter));
+      if (!filtered.length) {
+        const msg = ordersFilter === 'pending' ? 'No hay pedidos pendientes por confirmar.' : ordersFilter === 'confirmed' ? 'Aún no hay ventas confirmadas.' : ordersFilter === 'discarded' ? 'No hay pedidos descartados.' : 'Aún no se han recibido pedidos desde la tienda.';
+        listEl.innerHTML = '<div style="text-align:center;padding:34px 16px;color:var(--ink-soft);font-size:13.5px;">' + msg + '</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map((o) => {
+        const st = o.status || 'pending';
+        const badgeTxt = st === 'confirmed' ? '✅ Confirmado' : st === 'discarded' ? '❌ Descartado' : '⏳ Pendiente';
+        const itemsHtml = (Array.isArray(o.items) ? o.items : []).map((it) => {
+          const qty = Number(it.qty || 0), price = Number(it.price || 0);
+          let stockTag = '';
+          if (st === 'pending') {
+            const liveProd = products.find((p) => p.id === it.id);
+            if (!liveProd) stockTag = '<span class="order-stock-hint warn">No está en catálogo</span>';
+            else {
+              const cur = Number(liveProd.stock || 0);
+              const next = Math.max(0, cur - qty);
+              if (cur < qty) stockTag = `<span class="order-stock-hint warn">⚠️ Stock: ${cur} → 0</span>`;
+              else if (next === 0) stockTag = `<span class="order-stock-hint zero">Stock: ${cur} → Agotado</span>`;
+              else stockTag = `<span class="order-stock-hint">Stock: ${cur} → ${next}</span>`;
+            }
+          }
+          return `<div class="order-item-line"><span><strong>${qty}×</strong> ${escapeHtml(it.name)} ($${price.toFixed(2)} c/u = <strong>$${(qty*price).toFixed(2)}</strong>)</span>${stockTag}</div>`;
+        }).join('');
+        let actionsHtml = '';
+        if (st === 'pending') {
+          const busy = processingOrderId === o.id;
+          actionsHtml = `<button type="button" class="btn-order-confirm" ${busy?'disabled':''} onclick="askConfirmOrderSale('${o.id}')">${busy?'Descontando...':'✅ Confirmar venta y descontar stock'}</button><button type="button" class="icon-btn" style="height:34px;color:var(--danger);" onclick="discardOrder('${o.id}')">❌ Descartar</button>`;
+        } else if (st === 'confirmed') {
+          actionsHtml = `<button type="button" class="icon-btn" style="height:34px;color:var(--danger);" onclick="askDeleteOrder('${o.id}')">🗑️ Borrar registro</button>`;
+        } else {
+          actionsHtml = `<button type="button" class="icon-btn" style="height:34px;" onclick="restoreOrderToPending('${o.id}')">↩️ Volver a pendiente</button><button type="button" class="icon-btn" style="height:34px;color:var(--danger);" onclick="askDeleteOrder('${o.id}')">🗑️ Borrar</button>`;
+        }
+        return `<div class="order-card is-${st}"><div class="order-card-head"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="order-code">🧾 #${escapeHtml(o.code || o.id.slice(-5))}</span><span class="order-badge ${st}">${badgeTxt}</span></div><span class="order-date">${escapeHtml(formatOrderDate(o.createdAt))}</span></div><div class="order-meta"><span>👤 <strong>${escapeHtml(o.customerName || 'Cliente')}</strong></span><span>📦 ${escapeHtml(o.delivery || 'Delivery')}</span>${o.note ? ('<span>📝 ' + escapeHtml(o.note) + '</span>') : ''}</div><div class="order-items-list">${itemsHtml}</div><div class="order-foot"><div class="order-totals">Total: $${Number(o.totalUsd||0).toFixed(2)}<span>Bs. ${formatBs(o.totalBs||0)}</span></div><div class="order-actions">${actionsHtml}</div></div></div>`;
+      }).join('');
+    }
+    function askConfirmOrderSale(orderId) {
+      const o = orders.find((x) => x.id === orderId);
+      if (!o || (o.status || 'pending') !== 'pending') return;
+      const totalItems = (o.items || []).reduce((s, it) => s + Number(it.qty || 0), 0);
+      openConfirmModal('¿Confirmar venta #' + (o.code || '') + '?', 'Se descontarán ' + totalItems + ' unidades del stock real en vivo y si algún producto llega a 0 pasará a Agotado automáticamente.', async () => {
+        await confirmOrderSale(orderId);
+      });
+    }
+    async function confirmOrderSale(orderId) {
+      const o = orders.find((x) => x.id === orderId);
+      if (!o || (o.status || 'pending') !== 'pending') return;
+      if (!firestoreApi || !currentAdminUser) { showToast('Inicia sesión como admin para confirmar'); return; }
+      if (processingOrderId) return;
+      processingOrderId = orderId;
+      renderAdminOrders();
+      try {
+        const batch = firestoreApi.writeBatch(firestoreApi.db);
+        const now = Date.now();
+        const stockMap = {};
+        (o.items || []).forEach((it) => {
+          const prod = products.find((p) => p.id === it.id);
+          if (!prod) return;
+          const baseStock = stockMap.hasOwnProperty(it.id) ? stockMap[it.id] : Number(prod.stock || 0);
+          stockMap[it.id] = Math.max(0, baseStock - Number(it.qty || 0));
+        });
+        Object.keys(stockMap).forEach((pid) => {
+          const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_products', pid);
+          batch.set(ref, { stock: stockMap[pid], updatedAt: now }, { merge: true });
+        });
+        const orderRef = firestoreApi.doc(firestoreApi.db, 'beauty_rey_orders', o.id);
+        batch.set(orderRef, { status: 'confirmed', confirmedAt: now, confirmedBy: currentAdminUser.email || 'admin' }, { merge: true });
+        await batch.commit();
+        Object.keys(stockMap).forEach((pid) => {
+          const prod = products.find((p) => p.id === pid);
+          if (prod) prod.stock = stockMap[pid];
+          if (cart[pid] && stockMap[pid] === 0) delete cart[pid];
+          else if (cart[pid] && cart[pid] > stockMap[pid]) cart[pid] = stockMap[pid];
+        });
+        o.status = 'confirmed';
+        o.confirmedAt = now;
+        persistLocalState();
+        updateOrdersTabBadge(); renderAdminInventory(); renderAdminOrders(); renderCatalog(false); updateCartUI();
+        showToast('✅ Venta #' + (o.code || '') + ' confirmada y stock actualizado en vivo');
+      } catch (err) {
+        console.warn('Error confirmando venta:', err);
+        showToast('⚠️ Error confirmando: ' + (err.code || 'revisa reglas de Firestore'));
+      } finally {
+        processingOrderId = null;
+        renderAdminOrders();
+      }
+    }
+    async function discardOrder(orderId) {
+      const o = orders.find((x) => x.id === orderId);
+      if (!o || !firestoreApi || !currentAdminUser) return;
+      try {
+        await firestoreApi.setDoc(firestoreApi.doc(firestoreApi.db, 'beauty_rey_orders', o.id), { status: 'discarded', updatedAt: Date.now() }, { merge: true });
+        o.status = 'discarded';
+        updateOrdersTabBadge(); renderAdminOrders();
+        showToast('❌ Pedido descartado (sin afectar stock)');
+      } catch (err) { showToast('⚠️ Error: ' + (err.code || 'permisos')); }
+    }
+    async function restoreOrderToPending(orderId) {
+      const o = orders.find((x) => x.id === orderId);
+      if (!o || !firestoreApi || !currentAdminUser) return;
+      try {
+        await firestoreApi.setDoc(firestoreApi.doc(firestoreApi.db, 'beauty_rey_orders', o.id), { status: 'pending', updatedAt: Date.now() }, { merge: true });
+        o.status = 'pending';
+        updateOrdersTabBadge(); renderAdminOrders();
+        showToast('↩️ Pedido restaurado a pendiente');
+      } catch (err) { showToast('⚠️ Error: ' + (err.code || 'permisos')); }
+    }
+    function askDeleteOrder(orderId) {
+      const o = orders.find((x) => x.id === orderId);
+      if (!o) return;
+      openConfirmModal('¿Borrar registro?', 'Se eliminará el registro del pedido #' + (o.code || '') + ' (esto no modifica tu stock actual).', async () => {
+        if (!firestoreApi || !currentAdminUser) return;
+        try {
+          await firestoreApi.deleteDoc(firestoreApi.doc(firestoreApi.db, 'beauty_rey_orders', o.id));
+          orders = orders.filter((x) => x.id !== orderId);
+          updateOrdersTabBadge(); renderAdminOrders();
+          showToast('🗑️ Registro de pedido eliminado');
+        } catch (err) { showToast('⚠️ Error borrando pedido: ' + (err.code || 'permisos')); }
+      });
+    }
+    function disconnectFirebase() { localStorage.removeItem(STORAGE_KEYS.FIREBASE); stopOrdersListener(); isCloudConnected=false; firestoreApi=null; authApi=null; currentAdminUser=null; updateSyncBadge(false,'Desconectado'); showToast('Nube desconectada'); }
     function updateSyncBadge(online, detail) {
       const chip = document.getElementById('sync-status-chip');
       if (chip) chip.innerHTML = online ? '<span>🟢</span><span>Sincronizado en Tiempo Real (Online)</span>' : '<span>🔵</span><span>Modo Local (Verifica reglas de Firestore)</span>';
