@@ -24,8 +24,10 @@
       --font-sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
     }
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-    html { scroll-behavior:auto; background:var(--bg-white); color:var(--ink); font-family:var(--font-sans); overflow-x:clip; }
-    body { background:linear-gradient(180deg,#FFFFFF 0%,#F4FAFF 36%,#FFFFFF 70%,#F2F9FF 100%); color:var(--ink); overflow-x:clip; min-height:100vh; }
+    html { scroll-behavior:auto; background:var(--bg-white); color:var(--ink); font-family:var(--font-sans); overflow-x:clip; touch-action:manipulation; }
+    body { background:linear-gradient(180deg,#FFFFFF 0%,#F4FAFF 36%,#FFFFFF 70%,#F2F9FF 100%); color:var(--ink); overflow-x:clip; min-height:100vh; touch-action:manipulation; }
+    button, a, label, .product-card, .cart-item, .add-btn, .qty-controls, .qty-controls button, .cat-pill, .icon-btn, .btn-luxury, .btn-whatsapp { touch-action:manipulation; }
+    button, .add-btn, .qty-controls, .icon-btn, .cat-pill, .btn-luxury, .btn-whatsapp, .cart-del-btn { user-select:none; -webkit-user-select:none; }
     #scroll-progress { position:fixed; top:0; left:0; height:3px; width:100%; background:linear-gradient(90deg,var(--sky-primary),#6CD0FF,var(--sky-deep)); transform:scaleX(0); transform-origin:left center; will-change:transform; z-index:140; pointer-events:none; }
     #sparkles-canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:0.85; }
     .ambient-stage { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:1; overflow:hidden; }
@@ -107,7 +109,7 @@
     .product-card:hover { border-color:rgba(56,182,255,0.55); box-shadow:var(--shadow-hover); }
     .product-card.out-of-stock { opacity:0.64; }
     .product-img-wrap { position:relative; aspect-ratio:1/1; background:#FFFFFF; border-bottom:1px solid rgba(56,182,255,0.12); overflow:hidden; }
-    .gallery-track { display:flex; width:100%; height:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; }
+    .gallery-track { display:flex; width:100%; height:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:manipulation; }
     .gallery-track::-webkit-scrollbar { display:none; }
     .gallery-slide { flex:0 0 100%; width:100%; height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; cursor:zoom-in; background:#FFFFFF; }
     .gallery-slide img { width:100%; height:100%; object-fit:contain; padding:6px; user-select:none; -webkit-user-drag:none; transition:transform 0.45s cubic-bezier(0.22,1,0.36,1); }
@@ -167,6 +169,12 @@
     .cart-item-price { font-size:12px; color:var(--sky-deep); font-weight:600; margin-bottom:7px; }
     .qty-controls { display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; padding:4px 10px; border-radius:999px; border:1px solid rgba(56,182,255,0.3); }
     .qty-controls button { background:none; border:none; color:var(--ink); font-size:15px; font-weight:700; cursor:pointer; padding:0 4px; }
+    .cart-item-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .cart-del-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:32px; padding:0 10px; border-radius:999px; border:1px solid rgba(220,38,38,0.22); background:#FEE2E2; color:var(--danger); font-family:var(--font-sans); font-size:12px; font-weight:700; cursor:pointer; transition:transform 0.16s ease,filter 0.16s ease; }
+    .cart-del-btn:hover { filter:brightness(0.96); transform:translateY(-1px); }
+    .drawer-header-actions { display:flex; align-items:center; gap:8px; }
+    .stock-alert-list { text-align:left; background:#FFF7ED; border:1px solid rgba(217,119,6,0.28); border-radius:14px; padding:11px 13px; margin-bottom:14px; display:flex; flex-direction:column; gap:7px; font-size:12.5px; line-height:1.45; color:var(--ink); }
+    .stock-alert-item strong { color:#B45309; }
     .drawer-footer { padding:16px 20px 22px; border-top:1px solid rgba(56,182,255,0.16); background:#FAFDFF; }
     .checkout-fields { display:grid; gap:9px; margin-bottom:12px; }
     .input-field { width:100%; padding:10px 13px; border-radius:12px; border:1px solid rgba(56,182,255,0.3); background:#FFFFFF; color:var(--ink); font-family:var(--font-sans); font-size:13.5px; outline:none; }
@@ -386,7 +394,7 @@
   <div class="overlay" id="overlay" onclick="closeAllModals()"></div>
 
   <aside class="drawer" id="cart-drawer" aria-label="Carrito de compras">
-    <div class="drawer-header"><h3 class="drawer-title">Tu Carrito</h3><button class="close-btn" onclick="toggleCart(false)">✕</button></div>
+    <div class="drawer-header"><h3 class="drawer-title">Tu Carrito</h3><div class="drawer-header-actions"><button type="button" id="btn-clear-cart" class="cart-del-btn hidden" onclick="clearCart()" title="Vaciar carrito">🗑️ Vaciar</button><button class="close-btn" onclick="toggleCart(false)">✕</button></div></div>
     <div class="drawer-body" id="cart-items-container"></div>
     <div class="drawer-footer">
       <div class="checkout-fields">
@@ -439,6 +447,17 @@
     <a id="wa-ready-btn" class="btn-whatsapp" style="text-decoration:none;margin-bottom:10px;"><span>💬</span><span>Abrir WhatsApp ahora</span></a>
     <a id="wa-ready-web" class="hidden" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-size:12px;color:var(--sky-deep);font-weight:600;margin-bottom:12px;text-decoration:underline;">¿No abrió la app? Abrir por enlace web</a>
     <button type="button" class="btn-luxury" style="width:100%;padding:10px;" onclick="closeWaReadyModal()">← Volver a la tienda</button>
+  </div>
+
+  <div class="mini-modal" id="stock-alert-modal" role="dialog" aria-label="Disponibilidad insuficiente">
+    <div style="font-size:32px;margin-bottom:4px;">⚠️</div>
+    <h3 class="drawer-title" style="font-size:21px;margin-bottom:6px;">Cantidad no disponible</h3>
+    <p style="font-size:12.5px;line-height:1.45;color:var(--ink-soft);margin-bottom:12px;">La cantidad seleccionada supera la existencia disponible en tienda:</p>
+    <div class="stock-alert-list" id="stock-alert-list"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn-luxury filled" style="width:100%;padding:11px;" onclick="adjustCartToAvailableStock()">✅ Ajustar a la cantidad disponible</button>
+      <button type="button" class="btn-luxury" style="width:100%;padding:10px;" onclick="closeStockAlertModal()">← Revisar carrito</button>
+    </div>
   </div>
 
   <section class="admin-modal" id="admin-modal" aria-label="Panel de Administración">
@@ -563,7 +582,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v5.2 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
+    /* BEAUTY REY v5.3 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -574,6 +593,7 @@
       measurementId: "G-8X1JTQ8E0S"
     };
     const MAX_PRODUCT_IMAGES = 10;
+    const MAX_CART_QTY = 10;
     const STORAGE_KEYS = { PRODUCTS:'beauty_rey_products_v4', SETTINGS:'beauty_rey_settings_v4', CART:'beauty_rey_cart_v4', FIREBASE:'beauty_rey_firebase_v4' };
 
     function getCategoryFallbackSvg(category) {
@@ -795,11 +815,11 @@
         const stock = Number(p.stock||0), inCart = Number(cart[p.id]||0), bsPrice = Number(p.price)*Number(settings.bcvRate);
         const stockClass = stock === 0 ? 'zero' : stock <= 2 ? 'low' : 'ok';
         const stockText = stock === 0 ? 'Agotado' : 'Disp: ' + stock;
-        const canAdd = stock > 0 && inCart < stock;
+        const canAdd = stock > 0 && inCart < MAX_CART_QTY;
         const imgs = getProductImages(p), hasMany = imgs.length > 1;
         const slidesHtml = imgs.map((src,i) => `<div class="gallery-slide" onclick="openLightbox('${p.id}',${i})" title="Toca para ampliar o desliza"><img src="${src}" alt="${escapeHtml(p.name)} - Foto ${i+1}" loading="lazy" decoding="async" onerror="handleImgError(this,'${escapeHtml(p.category)}')" /></div>`).join('');
         const controls = hasMany ? `<span class="gallery-counter" id="counter-${p.id}" data-total="${imgs.length}">1 / ${imgs.length}</span><div class="gallery-nav" onclick="event.stopPropagation()"><button class="gallery-arrow" onclick="stepGallery(event,'${p.id}',-1)">‹</button><div class="gallery-dots" data-dots="${p.id}">${imgs.map((_,i)=>`<button class="gallery-dot ${i===0?'active':''}" onclick="scrollGalleryTo(event,'${p.id}',${i})"></button>`).join('')}</div><button class="gallery-arrow" onclick="stepGallery(event,'${p.id}',1)">›</button></div>` : '';
-        return `<article class="product-card ${stock===0?'out-of-stock':''}"><div class="product-img-wrap"><div class="gallery-track" id="track-${p.id}" onscroll="onGalleryScroll('${p.id}',this)">${slidesHtml}</div><div class="product-badges"><span class="badge-cat">${escapeHtml(p.category)}</span><span class="badge-stock ${stockClass}">${stockText}</span></div>${controls}</div><div class="product-body"><h3 class="product-name">${escapeHtml(p.name)}</h3>${p.desc?`<div class="desc-accordion"><button type="button" class="desc-toggle-btn" onclick="toggleDesc(this)"><span class="desc-label">Ver descripción</span><span class="desc-chevron">▾</span></button><div class="desc-content">${escapeHtml(p.desc)}</div></div>`:''}<div class="price-row"><span class="price-usd">$${Number(p.price).toFixed(2)}</span><span class="price-bs">Bs. ${formatBs(bsPrice)}</span></div><button class="add-btn" ${canAdd?'':'disabled'} onclick="addToCart('${p.id}')">${stock===0?'Agotado':inCart>=stock?'Máximo ('+inCart+')':inCart>0?'+ Otro ('+inCart+' en carrito)':'+ Agregar al Carrito'}</button></div></article>`;
+        return `<article class="product-card ${stock===0?'out-of-stock':''}"><div class="product-img-wrap"><div class="gallery-track" id="track-${p.id}" onscroll="onGalleryScroll('${p.id}',this)">${slidesHtml}</div><div class="product-badges"><span class="badge-cat">${escapeHtml(p.category)}</span><span class="badge-stock ${stockClass}">${stockText}</span></div>${controls}</div><div class="product-body"><h3 class="product-name">${escapeHtml(p.name)}</h3>${p.desc?`<div class="desc-accordion"><button type="button" class="desc-toggle-btn" onclick="toggleDesc(this)"><span class="desc-label">Ver descripción</span><span class="desc-chevron">▾</span></button><div class="desc-content">${escapeHtml(p.desc)}</div></div>`:''}<div class="price-row"><span class="price-usd">$${Number(p.price).toFixed(2)}</span><span class="price-bs">Bs. ${formatBs(bsPrice)}</span></div><button class="add-btn" ${canAdd?'':'disabled'} onclick="addToCart('${p.id}')">${stock===0?'Agotado':inCart>=MAX_CART_QTY?'Máximo ('+MAX_CART_QTY+')':inCart>0?'+ Otro ('+inCart+' en carrito)':'+ Agregar al Carrito'}</button></div></article>`;
       }).join('');
       if (reAnimate || !hasAnimatedCatalog) animateProductCardsOnScroll();
     }
@@ -808,27 +828,41 @@
       const p = products.find((x) => x.id === pid);
       if (!p || p.stock <= 0 || p.active === false) return;
       const cur = Number(cart[pid]||0);
-      if (cur >= p.stock) { showToast('Solo quedan ' + p.stock + ' unidades disponibles'); return; }
+      if (cur >= MAX_CART_QTY) { showToast('Máximo ' + MAX_CART_QTY + ' unidades por producto'); return; }
       cart[pid] = cur + 1; persistLocalState(); renderCatalog(false); updateCartUI(); showToast('Añadido: ' + p.name);
     }
     function changeCartQty(pid, d) {
       const p = products.find((x) => x.id === pid); if (!p) return;
       const next = Number(cart[pid]||0) + d;
       if (next <= 0) delete cart[pid];
-      else if (next > p.stock) { showToast('Stock máximo: ' + p.stock); return; }
+      else if (next > MAX_CART_QTY) { showToast('Máximo ' + MAX_CART_QTY + ' unidades por producto'); return; }
       else cart[pid] = next;
       persistLocalState(); renderCatalog(false); updateCartUI();
+    }
+    function removeFromCart(pid) {
+      if (!cart[pid]) return;
+      delete cart[pid];
+      persistLocalState(); renderCatalog(false); updateCartUI();
+      showToast('🗑️ Producto eliminado del carrito');
+    }
+    function clearCart() {
+      if (!Object.keys(cart).length) return;
+      cart = {};
+      persistLocalState(); renderCatalog(false); updateCartUI();
+      showToast('🗑️ Carrito vaciado');
     }
     function updateCartUI() {
       const entries = Object.entries(cart).map(([id,qty]) => ({prod:products.find((p)=>p.id===id),qty:Number(qty)})).filter((x) => x.prod && x.prod.active !== false && x.qty > 0);
       let totalQty = 0, totalUsd = 0;
       const c = document.getElementById('cart-items-container');
+      const clearBtn = document.getElementById('btn-clear-cart');
+      if (clearBtn) clearBtn.classList.toggle('hidden', entries.length === 0);
       if (!entries.length) { c.innerHTML = '<div style="text-align:center;padding:56px 18px;color:var(--ink-soft);"><div style="font-size:38px;margin-bottom:10px;">🛍️</div><p>Tu carrito está vacío.<br>Agrega tus favoritos de Beauty Rey.</p></div>'; }
       else {
         c.innerHTML = entries.map(({prod,qty}) => {
-          const vq = Math.min(qty, prod.stock); totalQty += vq; totalUsd += vq * Number(prod.price);
+          const vq = Math.min(qty, MAX_CART_QTY); totalQty += vq; totalUsd += vq * Number(prod.price);
           const bs = vq * Number(prod.price) * Number(settings.bcvRate);
-          return `<div class="cart-item"><img src="${getProductImages(prod)[0]}" alt="" decoding="async" onerror="handleImgError(this,'${escapeHtml(prod.category)}')" /><div class="cart-item-info"><div class="cart-item-name">${escapeHtml(prod.name)}</div><div class="cart-item-price">$${(vq*prod.price).toFixed(2)} • Bs. ${formatBs(bs)}</div><div class="qty-controls"><button onclick="changeCartQty('${prod.id}',-1)">−</button><span>${vq}</span><button onclick="changeCartQty('${prod.id}',1)">+</button></div></div></div>`;
+          return `<div class="cart-item"><img src="${getProductImages(prod)[0]}" alt="" decoding="async" onerror="handleImgError(this,'${escapeHtml(prod.category)}')" /><div class="cart-item-info"><div class="cart-item-name">${escapeHtml(prod.name)}</div><div class="cart-item-price">$${(vq*prod.price).toFixed(2)} • Bs. ${formatBs(bs)}</div><div class="cart-item-actions"><div class="qty-controls"><button type="button" onclick="changeCartQty('${prod.id}',-1)">−</button><span>${vq}</span><button type="button" onclick="changeCartQty('${prod.id}',1)">+</button></div><button type="button" class="cart-del-btn" onclick="removeFromCart('${prod.id}')" title="Eliminar del carrito" aria-label="Eliminar producto">🗑️ Quitar</button></div></div></div>`;
         }).join('');
       }
       const totalBs = totalUsd * Number(settings.bcvRate);
@@ -838,13 +872,53 @@
       document.getElementById('floating-cart-summary').textContent = '🛍️ ' + totalQty + ' ' + (totalQty===1?'producto':'productos') + ' • $' + totalUsd.toFixed(2);
       document.getElementById('floating-cart-bar').classList.toggle('visible', totalQty > 0);
     }
+    function openStockAlertModal(issues) {
+      const listEl = document.getElementById('stock-alert-list');
+      listEl.innerHTML = issues.map(({prod, qty, available}) => {
+        if (available <= 0) {
+          return `<div class="stock-alert-item">• <strong>${escapeHtml(prod.name)}</strong>: agotado (quedan <strong>0</strong> unidades).</div>`;
+        }
+        return `<div class="stock-alert-item">• <strong>${escapeHtml(prod.name)}</strong>: pediste ${qty}, pero solo ${available === 1 ? 'queda' : 'quedan'} <strong>${available}</strong> ${available === 1 ? 'unidad disponible' : 'unidades disponibles'}.</div>`;
+      }).join('');
+      document.getElementById('stock-alert-modal').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+    }
+    function closeStockAlertModal() {
+      document.getElementById('stock-alert-modal').classList.remove('open');
+      if (!document.getElementById('cart-drawer').classList.contains('open')) {
+        document.getElementById('overlay').classList.remove('open');
+      }
+    }
+    function adjustCartToAvailableStock() {
+      Object.keys(cart).forEach((pid) => {
+        const prod = products.find((p) => p.id === pid);
+        const avail = prod && prod.active !== false ? Math.max(0, Number(prod.stock || 0)) : 0;
+        const cap = Math.min(avail, MAX_CART_QTY);
+        if (cap <= 0) delete cart[pid];
+        else if (Number(cart[pid] || 0) > cap) cart[pid] = cap;
+      });
+      persistLocalState();
+      renderCatalog(false);
+      updateCartUI();
+      closeStockAlertModal();
+      showToast('✅ Cantidades ajustadas al stock disponible');
+    }
     async function sendWhatsAppOrder() {
       if (isSendingOrder) return;
       const entries = Object.entries(cart).map(([id,qty]) => {
         const prod = products.find((p) => p.id === id);
-        return prod ? { prod:prod, qty:Math.min(Number(qty), Math.max(0, Number(prod.stock||0))) } : null;
+        return prod ? { prod:prod, qty:Math.min(Number(qty), MAX_CART_QTY) } : null;
       }).filter((x) => x && x.prod.active !== false && x.qty > 0);
       if (!entries.length) { showToast('Agrega al menos un producto disponible'); return; }
+      const stockIssues = entries
+        .map(({prod, qty}) => ({ prod:prod, qty:qty, available:Math.max(0, Number(prod.stock||0)) }))
+        .filter((x) => x.qty > x.available);
+      if (stockIssues.length) {
+        openStockAlertModal(stockIssues);
+        const first = stockIssues[0];
+        showToast('⚠️ ' + first.prod.name + ': solo ' + (first.available === 1 ? 'queda 1 disponible' : 'quedan ' + first.available + ' disponibles'));
+        return;
+      }
       const name = document.getElementById('customer-name').value.trim();
       if (!name) { showToast('Escribe tu nombre para enviar el pedido'); document.getElementById('customer-name').focus(); return; }
       const delivery = document.getElementById('delivery-type').value, note = document.getElementById('customer-note').value.trim();
@@ -1034,7 +1108,7 @@
     function closeAdmin() { document.body.classList.remove('admin-open'); document.getElementById('admin-modal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
     function openConfirmModal(title, text, onConfirm) { document.getElementById('confirm-title').textContent = title; document.getElementById('confirm-text').textContent = text; document.getElementById('confirm-modal').classList.add('open'); document.getElementById('confirm-ok-btn').onclick = async () => { closeConfirmModal(); await onConfirm(); }; }
     function closeConfirmModal() { document.getElementById('confirm-modal').classList.remove('open'); }
-    function closeAllModals() { toggleCart(false); closeAuthModal(); closeConfirmModal(); closeWaReadyModal(); closeAdmin(); }
+    function closeAllModals() { toggleCart(false); closeAuthModal(); closeConfirmModal(); closeWaReadyModal(); closeStockAlertModal(); closeAdmin(); }
     function switchAdminTab(tabId, btn) {
       ['inventory','orders','product-form','settings','cloud'].forEach((id) => document.getElementById('tab-'+id).classList.toggle('hidden', id!==tabId));
       document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active'));
