@@ -403,7 +403,7 @@
         <div class="totals-line big"><span>Total USD</span><span id="cart-total-usd">$0.00</span></div>
         <div class="totals-line" style="color:var(--sky-deep);font-weight:700;"><span>Total Bolívares</span><span id="cart-total-bs">Bs. 0,00</span></div>
       </div>
-      <button class="btn-whatsapp" onclick="sendWhatsAppOrder()"><span>💬</span><span>Comprar y Enviar por WhatsApp</span></button>
+      <button class="btn-whatsapp" id="btn-wa-order" onclick="sendWhatsAppOrder()"><span>💬</span><span>Comprar y Enviar por WhatsApp</span></button>
     </div>
   </aside>
 
@@ -554,7 +554,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* BEAUTY REY v5.0 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
+    /* BEAUTY REY v5.1 — 100% Nube Firebase (Sin productos fijos) + GSAP Parallax Optimizado */
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDN3QOQQdmgZRa2tAeRGysPIbTLxSTQwKg",
       authDomain: "beauty-rey.firebaseapp.com",
@@ -580,7 +580,7 @@
     let firestoreApi = null, authApi = null, currentAdminUser = null;
     let isCloudConnected = false, isBulkSyncing = false, hasLoadedFromCloud = false, hasAnimatedCatalog = false, legacyCatMigrated = false;
     let secretTapCount = 0, secretTapTimer = null;
-    let orders = [], ordersFilter = 'pending', ordersUnsub = null, lastOrderSig = '', lastOrderTime = 0, lastOrderCode = '', processingOrderId = null;
+    let orders = [], ordersFilter = 'pending', ordersUnsub = null, ordersLastError = '', lastOrderSig = '', lastOrderTime = 0, lastOrderCode = '', processingOrderId = null, isSendingOrder = false;
 
     document.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
@@ -829,7 +829,8 @@
       document.getElementById('floating-cart-summary').textContent = '🛍️ ' + totalQty + ' ' + (totalQty===1?'producto':'productos') + ' • $' + totalUsd.toFixed(2);
       document.getElementById('floating-cart-bar').classList.toggle('visible', totalQty > 0);
     }
-    function sendWhatsAppOrder() {
+    async function sendWhatsAppOrder() {
+      if (isSendingOrder) return;
       const entries = Object.entries(cart).map(([id,qty]) => {
         const prod = products.find((p) => p.id === id);
         return prod ? { prod:prod, qty:Math.min(Number(qty), Math.max(0, Number(prod.stock||0))) } : null;
@@ -848,27 +849,44 @@
       const totalBs = totalUsd * bcvRate;
       const now = Date.now();
       const sig = name + '|' + delivery + '|' + note + '|' + JSON.stringify(orderItems);
+      const btn = document.getElementById('btn-wa-order');
+      const prevBtnHtml = btn ? btn.innerHTML : '';
+      isSendingOrder = true;
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span><span>Registrando pedido...</span>'; }
+
       let orderCode = lastOrderCode;
-      if (sig !== lastOrderSig || (now - lastOrderTime) > 12000) {
-        orderCode = 'BR-' + String(now).slice(-5);
-        lastOrderSig = sig;
-        lastOrderTime = now;
-        lastOrderCode = orderCode;
-        const orderObj = {
-          id: 'ord-' + now + '-' + Math.random().toString(36).slice(2,6),
-          code: orderCode,
-          customerName: name,
-          delivery: delivery,
-          note: note,
-          items: orderItems,
-          totalUsd: Number(totalUsd.toFixed(2)),
-          totalBs: Number(totalBs.toFixed(2)),
-          bcvRate: bcvRate,
-          status: 'pending',
-          createdAt: now
-        };
-        createOrderInCloud(orderObj);
+      let cloudRes = { ok:true };
+      try {
+        if (sig !== lastOrderSig || (now - lastOrderTime) > 12000) {
+          orderCode = 'BR-' + String(now).slice(-5);
+          const orderObj = {
+            id: 'ord-' + now + '-' + Math.random().toString(36).slice(2,6),
+            code: orderCode,
+            customerName: name,
+            delivery: delivery,
+            note: note,
+            items: orderItems,
+            totalUsd: Number(totalUsd.toFixed(2)),
+            totalBs: Number(totalBs.toFixed(2)),
+            bcvRate: bcvRate,
+            status: 'pending',
+            createdAt: now
+          };
+          cloudRes = await Promise.race([
+            createOrderInCloud(orderObj),
+            new Promise((resolve) => setTimeout(() => resolve({ ok:false, code:'timeout' }), 6000))
+          ]);
+          if (cloudRes && cloudRes.ok) {
+            lastOrderSig = sig;
+            lastOrderTime = now;
+            lastOrderCode = orderCode;
+          }
+        }
+      } finally {
+        isSendingOrder = false;
+        if (btn) { btn.disabled = false; btn.innerHTML = prevBtnHtml; }
       }
+
       const lines = ['🩵 *NUEVO PEDIDO — BEAUTY REY* 🩵','🧾 *Pedido #:* ' + orderCode,'👤 *Cliente:* ' + name,'📦 *Entrega:* ' + delivery, note ? '📝 *Nota:* ' + note : null,'','*Productos solicitados:*'].filter(Boolean);
       entries.forEach(({prod,qty}, idx) => {
         const sub = qty * Number(prod.price), bs = sub * bcvRate;
@@ -877,8 +895,18 @@
         const img = getProductImages(prod)[0]; if (img && img.startsWith('http')) lines.push('   🖼️ Foto: ' + img);
       });
       lines.push('','💱 *Tasa BCV:* Bs. '+formatBs(bcvRate),'💵 *TOTAL USD:* $'+totalUsd.toFixed(2),'🇻🇪 *TOTAL BS:* Bs. '+formatBs(totalBs),'','Enviado desde el catálogo online de *Beauty Rey* 🩵');
-      showToast('🧾 Pedido #' + orderCode + ' enviado a WhatsApp');
-      window.open('https://wa.me/' + String(settings.whatsapp||'').replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+
+      if (cloudRes && cloudRes.ok) {
+        showToast('✅ Pedido #' + orderCode + ' registrado. Abriendo WhatsApp...');
+      } else {
+        showToast('⚠️ WhatsApp abierto, pero error guardando pedido (' + (cloudRes && cloudRes.code ? cloudRes.code : 'sin conexión') + ')');
+      }
+
+      const waUrl = 'https://wa.me/' + String(settings.whatsapp||'').replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(lines.join('\n'));
+      const win = window.open(waUrl, '_blank');
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        window.location.href = waUrl;
+      }
     }
     function toggleCart(open) { document.getElementById('cart-drawer').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); }
 
@@ -964,6 +992,7 @@
       document.getElementById('admin-modal').classList.add('open');
       document.getElementById('overlay').classList.add('open');
       startOrdersListener();
+      forceReloadOrdersFromCloud(true);
       updateAdminAuthUI(); updateBCVDisplay(); renderAdminInventory(); renderAdminOrders(); populateSettingsForm();
     }
     function closeAdmin() { document.body.classList.remove('admin-open'); document.getElementById('admin-modal').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
@@ -974,7 +1003,7 @@
       ['inventory','orders','product-form','settings','cloud'].forEach((id) => document.getElementById('tab-'+id).classList.toggle('hidden', id!==tabId));
       document.querySelectorAll('.admin-tab').forEach((b) => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (tabId === 'orders') renderAdminOrders();
+      if (tabId === 'orders') { startOrdersListener(); forceReloadOrdersFromCloud(true); renderAdminOrders(); }
     }
 
     function renderAdminInventory() {
@@ -1265,49 +1294,60 @@
     }
     // ==================== PEDIDOS EN TIEMPO REAL (SOLO LECTURA ADMIN) ====================
     async function createOrderInCloud(orderObj) {
-      if (!firestoreApi || !firestoreApi.ordersCol) return false;
+      if (!firestoreApi || !firestoreApi.ordersCol) {
+        await initFirebaseIfConfigured();
+      }
+      if (!firestoreApi || !firestoreApi.ordersCol) return { ok:false, code:'firebase-no-conectado' };
       try {
         const ref = firestoreApi.doc(firestoreApi.db, 'beauty_rey_orders', orderObj.id);
         await firestoreApi.setDoc(ref, orderObj);
-        return true;
+        return { ok:true };
       } catch (err) {
-        console.warn('No se pudo registrar el pedido en Firestore (verifica reglas de beauty_rey_orders):', err);
-        return false;
+        console.warn('No se pudo registrar el pedido en Firestore:', err);
+        return { ok:false, code:(err && err.code) ? err.code : 'error-escritura' };
       }
     }
     function startOrdersListener() {
       if (!firestoreApi || !firestoreApi.ordersCol || !currentAdminUser || ordersUnsub) return;
       try {
         ordersUnsub = firestoreApi.onSnapshot(firestoreApi.ordersCol, (snap) => {
+          ordersLastError = '';
           orders = snap.docs.map((d) => Object.assign({ id:d.id }, d.data()));
           orders.sort((a,b) => Number(b.createdAt||0) - Number(a.createdAt||0));
           updateOrdersTabBadge();
           if (document.getElementById('admin-modal').classList.contains('open')) renderAdminOrders();
         }, (err) => {
           console.warn('Error leyendo pedidos:', err);
-          if (document.getElementById('admin-orders-list') && !orders.length) {
-            document.getElementById('admin-orders-list').innerHTML = '<div style="text-align:center;padding:28px 16px;color:var(--danger);font-size:13px;">No se pudieron leer los pedidos (' + escapeHtml(err.code || 'revisa reglas de Firestore para beauty_rey_orders') + ').</div>';
-          }
+          ordersLastError = (err && err.code) ? err.code : 'sin-permisos';
+          ordersUnsub = null;
+          if (document.getElementById('admin-modal').classList.contains('open')) renderAdminOrders();
         });
-      } catch (e) {}
+      } catch (e) { ordersUnsub = null; }
     }
     function stopOrdersListener() {
       if (typeof ordersUnsub === 'function') { try { ordersUnsub(); } catch (e) {} }
       ordersUnsub = null;
+      ordersLastError = '';
       orders = [];
       updateOrdersTabBadge();
     }
-    async function forceReloadOrdersFromCloud() {
-      if (!firestoreApi || !firestoreApi.ordersCol || !currentAdminUser) { showToast('Inicia sesión como admin'); return; }
+    async function forceReloadOrdersFromCloud(silent) {
+      if (!firestoreApi || !firestoreApi.ordersCol || !currentAdminUser) {
+        if (!silent) showToast('Inicia sesión como admin');
+        return;
+      }
       try {
-        showToast('Actualizando pedidos...');
+        if (!silent) showToast('Actualizando pedidos...');
         const snap = await (firestoreApi.getDocsFromServer ? firestoreApi.getDocsFromServer(firestoreApi.ordersCol) : firestoreApi.getDocs(firestoreApi.ordersCol));
+        ordersLastError = '';
         orders = snap.docs.map((d) => Object.assign({ id:d.id }, d.data()));
         orders.sort((a,b) => Number(b.createdAt||0) - Number(a.createdAt||0));
         updateOrdersTabBadge(); renderAdminOrders();
-        showToast('🧾 ' + orders.length + ' pedidos cargados');
+        if (!silent) showToast('🧾 ' + orders.length + ' pedidos cargados');
       } catch (err) {
-        showToast('⚠️ Error leyendo pedidos: ' + (err.code || 'revisa reglas de Firestore'));
+        ordersLastError = (err && err.code) ? err.code : 'sin-permisos';
+        renderAdminOrders();
+        if (!silent) showToast('⚠️ Error leyendo pedidos: ' + ordersLastError);
       }
     }
     function updateOrdersTabBadge() {
@@ -1336,6 +1376,10 @@
       kpiEl.innerHTML = `<div class="kpi-card"><div class="kpi-label">Pendientes</div><div class="kpi-val" style="color:var(--warning)">${pendingList.length}</div></div><div class="kpi-card"><div class="kpi-label">Confirmados</div><div class="kpi-val" style="color:var(--success)">${confirmedList.length}</div></div><div class="kpi-card"><div class="kpi-label">Ventas Confirmadas</div><div class="kpi-val" style="color:var(--sky-deep)">$${salesUsd.toFixed(2)}</div></div>`;
       const filtered = orders.filter((o) => ordersFilter === 'all' ? true : ((o.status || 'pending') === ordersFilter));
       if (!filtered.length) {
+        if (ordersLastError) {
+          listEl.innerHTML = '<div style="text-align:center;padding:28px 16px;color:var(--danger);font-size:13px;font-weight:600;">⚠️ Error conectando con los pedidos (' + escapeHtml(ordersLastError) + ').<br><span style="color:var(--ink-soft);font-weight:400;">Verifica que hayas publicado las reglas de <strong>beauty_rey_orders</strong> en Firestore y pulsa 🔄 Actualizar.</span></div>';
+          return;
+        }
         const msg = ordersFilter === 'pending' ? 'No hay pedidos pendientes por confirmar.' : ordersFilter === 'confirmed' ? 'Aún no hay ventas confirmadas.' : ordersFilter === 'discarded' ? 'No hay pedidos descartados.' : 'Aún no se han recibido pedidos desde la tienda.';
         listEl.innerHTML = '<div style="text-align:center;padding:34px 16px;color:var(--ink-soft);font-size:13.5px;">' + msg + '</div>';
         return;
